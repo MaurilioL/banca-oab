@@ -638,6 +638,7 @@ let inflight=new Map();         // lotes de conteúdo em voo (evita pedir duas v
 let reviews=new Map();          // qid -> {ease,intervalo,reps,lapses,due}
 let ehAdmin=false;              // só admin corrige a classificação do acervo
 let meuNome="";                 // primeiro nome, para as saudações e Ajustes
+let avisoLogin="";              // frase da volta de um link de e-mail, mostrada uma vez no login
 let modoRecuperacao=false;      // true quando a pessoa chegou pelo link de "recuperar senha"
 let saudacoesDB=[];             // acervo de frases vindo da tabela greetings
 let stats=new Map();            // qid -> {p_a..p_d, u_a..u_d} (agregado, sem PII)
@@ -704,10 +705,14 @@ function registraAcesso(evento){
     body:JSON.stringify({acao:"registrar_acesso",evento:evento||"login"})})).catch(()=>{});
 }
 const login=(email,password)=>authPost("/auth/v1/token?grant_type=password",{email,password}).then(d=>{saveSess(d);registraAcesso("login");return d});
+/** Todo pedido que gera e-mail diz PARA ONDE o link volta. Sem isto o GoTrue usa
+ *  o `Referer`, que o navegador corta no domínio (https://usuario.github.io/):
+ *  o link caía na raiz do GitHub, em 404, com a Site URL certa — DECISOES §15. */
+const comRetorno=path=>path+"?redirect_to="+encodeURIComponent(location.origin+location.pathname);
 /** `data` vai para raw_user_meta_data e o gatilho handle_new_user copia para
  *  profiles. O aceite é afirmado aqui, mas quem carimba a hora é o servidor —
  *  data de consentimento vinda do relógio do cliente não vale como prova. */
-const signup=(email,password,nome)=>authPost("/auth/v1/signup",
+const signup=(email,password,nome)=>authPost(comRetorno("/auth/v1/signup"),
   {email,password,data:{nome:nome||null,aceite_termos:"true"}}).then(d=>{if(d.access_token){saveSess(d);registraAcesso("login")}return d});
 
 async function refresh(){
@@ -730,7 +735,7 @@ async function reautentica(senha){
 async function apiUser(body){
   // 401 ganha uma segunda chance com token renovado, como todo o resto do app
   // (DECISOES §1): sem isso, editar e-mail/senha depois de 1 h falhava.
-  const chamar=tk=>fetch(url()+"/auth/v1/user",{method:"PUT",
+  const chamar=tk=>fetch(url()+comRetorno("/auth/v1/user"),{method:"PUT",
     headers:{apikey:key(),Authorization:"Bearer "+tk,"Content-Type":"application/json"},
     body:JSON.stringify(body)});
   let r=await chamar(await tokenFresco());
@@ -788,6 +793,17 @@ async function entrouPorRecuperacao(){
 }
 /** Tira o token da barra de endereços/histórico depois de estabelecê-lo. */
 function limpaHashUrl(){try{history.replaceState(null,"",location.pathname)}catch(e){}}
+/** Volta dos OUTROS links (confirmar cadastro, trocar e-mail) e de link vencido.
+ *  Não abre sessão: tira o token da URL e devolve a frase a mostrar, ou "". */
+function avisoDoLink(){
+  const p=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  if(!["access_token","error","error_code","message"].some(k=>p.has(k)))return"";
+  limpaHashUrl();
+  if(p.has("error")||p.has("error_code"))return"Este link venceu ou já foi usado. Tente entrar; se não conseguir, peça outro.";
+  if(p.has("message"))return"Falta confirmar no outro endereço: também enviamos um link para lá.";
+  if(p.get("type")==="email_change")return"Troca de e-mail confirmada.";
+  return"E-mail confirmado. Agora é só entrar.";
+}
 
 /* Trava de reenvio com espera crescente (Fibonacci em minutos): 1,1,2,3,5,8,…
    Evita martelar o servidor e o dono do e-mail com pedidos repetidos. */
@@ -805,7 +821,7 @@ function esperaReenvio(email){
  *  responde 200 mesmo para e-mail inexistente — de propósito, para não revelar
  *  quem tem conta; por isso a mensagem ao usuário é sempre neutra. */
 async function recuperarSenha(email){
-  await authPost("/auth/v1/recover",{email});
+  await authPost(comRetorno("/auth/v1/recover"),{email});
   const s=recoverState();
   const n=(s.email===email?(s.n||0):0)+1;
   saveRecover({email,n,lastAt:Date.now()});
@@ -2517,13 +2533,16 @@ function viewLogin(){
     try{
       if(modo==="criar"){
         const d=await signup(e,senha,nome);
-        if(!d.access_token){msg.style.color="var(--brand-deep)";
-          msg.textContent="Conta criada. Confirme pelo e-mail e depois entre.";modo="entrar";paint();return}
+        // paint() limpa a mensagem: a frase vem DEPOIS dele, ou some sem ser lida
+        if(!d.access_token){modo="entrar";paint();msg.style.color="var(--brand-deep)";
+          msg.textContent="Conta criada. Confirme pelo e-mail e depois entre.";return}
       }else await login(e,senha);
       await loadAll();render();
-    }catch(err){msg.textContent=err.message;btn.textContent=old;revisar()}
+    }catch(err){msg.style.color="var(--erro)";msg.textContent=err.message;btn.textContent=old;revisar()}
   };
-  c.append(h,sub,nm.wrap,em.wrap,emErr,pw.wrap,pw2.wrap,forca,aceite,msg,btn,esqueci,tog);paint();w.append(c);return w;
+  c.append(h,sub,nm.wrap,em.wrap,emErr,pw.wrap,pw2.wrap,forca,aceite,msg,btn,esqueci,tog);paint();
+  if(avisoLogin){msg.style.color="var(--brand-deep)";msg.textContent=avisoLogin;avisoLogin=""}
+  w.append(c);return w;
 }
 /** Tela de "definir nova senha", aberta quando a pessoa chega pelo link de
  *  recuperação. O e-mail aparece TRAVADO só para ela reconhecer a conta — quem
@@ -5021,7 +5040,10 @@ async function boot(){
   if(configured()&&await entrouPorRecuperacao()){
     modoRecuperacao=true;limpaHashUrl();render();return;
   }
+  const aviso=avisoDoLink();
+  if(aviso&&!authed())avisoLogin=aviso;
   render();
+  if(aviso&&authed())toast(aviso);
   if(configured()&&authed())loadAll();
 }
 boot();
