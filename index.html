@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- ============================================================
+     REPASSE DE TOKEN — precisa ser a PRIMEIRA coisa executada.
+
+     Até esta versão, o app morava na raiz e era ele quem recebia os links que
+     o Supabase manda por e-mail (recuperar senha, confirmar cadastro). Agora a
+     raiz é esta página institucional, e o app mora em `app.html`.
+
+     O `GUIA-DO-ZERO.md` manda apontar o **Site URL** do Supabase para
+     `app.html`, então o caminho normal nem passa por aqui. Este bloco é a rede
+     de proteção para o que sobra: link antigo emitido antes da mudança, alguém
+     que apagou o `/app.html` da barra de endereços, ou um provedor que ignore o
+     caminho. Sem ele, a pessoa clica em "recuperar senha", cai numa página de
+     apresentação que não sabe o que fazer com o token, e conclui que o sistema
+     está quebrado — sem nenhuma mensagem de erro para explicar.
+
+     Roda ANTES do CSS e das fontes de propósito: assim ninguém vê a página de
+     apresentação piscar enquanto segura um token de recuperação.
+
+     `replace` e não `href`: a página de apresentação não pode ficar no
+     histórico, senão o "voltar" do navegador cai aqui e reencaminha de novo.
+
+     A URL é RELATIVA para o repasse funcionar em qualquer subpasta — tanto em
+     `usuario.github.io/banca-oab/` quanto num domínio próprio na raiz.
+     ============================================================ -->
+<script>
+(function(){
+  var q = location.search || "", h = location.hash || "";
+  if (!q && !h) return;
+  /* Só nomes de parâmetro que a autenticação produz — `utm_source` e afins
+     não podem disparar isto. `code=` entra porque é o formato do fluxo PKCE
+     do Supabase: se um dia ele for ligado, o repasse já está pronto. Errar
+     para o lado de repassar demais custa uma ida ao app; errar para o lado de
+     repassar de menos quebra a recuperação de senha em silêncio. */
+  var AUTH = /[#&?](access_token|refresh_token|token_hash|code|error|error_code|error_description)=|[#&?]type=(recovery|signup|magiclink|invite|email_change)\b/;
+  if (AUTH.test(q) || AUTH.test(h)) location.replace("app.html" + q + h);
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#EDEFEA">
+<meta name="color-scheme" content="light">
+<title>Banca. OAB — estudo para a 1ª fase do Exame de Ordem</title>
+<meta name="description" content="1.280 questões dos dezesseis últimos Exames de Ordem, com comentário de cada alternativa, revisão espaçada e estatística. Funciona no celular, inclusive sem internet.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Banca. OAB — estudo para a 1ª fase do Exame de Ordem">
+<meta property="og:description" content="1.280 questões dos dezesseis últimos Exames de Ordem, com comentário de cada alternativa, revisão espaçada e estatística.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* A paleta, as fontes, o raio e a sombra são LITERALMENTE os do app.html.
+     Esta página é a primeira coisa que a pessoa vê; se ela usasse outra
+     linguagem visual, entrar no app pareceria mudar de produto. */
+  :root{--bg:#EDEFEA;--surface:#FBFCF9;--surface-2:#F3F5F0;--ink:#182029;--ink-soft:#55606B;
+    --line:#DBDFD6;--line-strong:#C6CCBF;--brand:#1F7A54;--brand-deep:#155C3E;
+    --brand-soft:#E3F0E9;--brand-line:#BFE0D0;
+    --azul:#27437F;
+    --shadow:0 1px 2px rgba(24,32,41,.04),0 8px 24px rgba(24,32,41,.06);--radius:14px}
+  *{box-sizing:border-box}html,body{margin:0}
+
+  /* [hidden] tem de vencer SEMPRE, mesmo sobre um elemento cuja classe
+     declara display:flex/grid/inline-*. Sem o !important aqui, a regra do
+     PRÓPRIO autor (esta folha de estilo) vence a regra do navegador para
+     `[hidden]` — origem de autor tem prioridade sobre a origem do agente de
+     usuário, independente de especificidade. Esta página não usa `hidden`
+     hoje, mas o app.html e o admin.html têm classes com display:flex que
+     precisaram exatamente desta regra (.rightbar, .aceite, .tabs, .syncpill);
+     ela entra aqui também, por consistência e por segurança preventiva. */
+  [hidden]{display:none !important}
+
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:-999px;top:8px;z-index:300;background:var(--surface);border:1px solid var(--brand);color:var(--brand-deep);padding:9px 14px;border-radius:9px;font-weight:600;font-size:13.5px;text-decoration:none}
+  .skip:focus{left:12px}
+  :focus-visible{outline:2.5px solid var(--azul);outline-offset:2px;border-radius:4px}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+  /* Ícones: mesma regra do app — <svg> embutido, `fill="currentColor"` para
+     herdar a cor do contexto, tamanho em `em` para acompanhar o texto. */
+  .ico{width:1em;height:1em;flex:none;vertical-align:-.125em}
+  .ico+.ico-tx,.ico-tx+.ico{margin-left:.45em}
+
+  /* ---- cabeçalho ---- */
+  header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+  /* A marca NÃO é o <h1> desta página. O <h1> é o título do herói, porque é
+     ele que diz do que a página trata — um leitor de tela que pula de título
+     em título precisa ouvir o assunto, não a logomarca. */
+  .brand .nome{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:23px;letter-spacing:-.01em;margin:0;line-height:1.05}
+  .brand .sub{color:var(--ink-soft);font-size:12.5px}
+  .brand .mark{color:var(--brand)}
+
+  /* ---- botões: as mesmas medidas do app.html ---- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:500;text-decoration:none;transition:.15s}
+  .btn:hover{border-color:var(--ink-soft)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-deep);border-color:var(--brand-deep)}
+  .btn.big{padding:13px 22px;font-size:15.5px;border-radius:11px}
+
+  /* ---- herói ---- */
+  .hero{padding:66px 0 54px}
+  .hero h1{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:clamp(31px,5.2vw,50px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;max-width:17ch}
+  .hero .lead{font-size:clamp(16px,2.1vw,18.5px);color:var(--ink-soft);max-width:56ch;margin:0 0 28px}
+  .hero .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .hero .obs{margin:20px 0 0;font-size:13px;color:var(--ink-soft)}
+
+  /* ---- números ---- */
+  .nums{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+  .nums ul{list-style:none;margin:0;padding:26px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px}
+  .nums .n{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:30px;line-height:1;color:var(--brand-deep);display:block}
+  .nums .r{font-size:13px;color:var(--ink-soft);display:block;margin-top:5px}
+
+  /* ---- seções ---- */
+  section.faixa{padding:60px 0}
+  section.faixa>.wrap>h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(24px,3.4vw,31px);letter-spacing:-.015em;margin:0 0 10px}
+  section.faixa>.wrap>.intro{color:var(--ink-soft);margin:0 0 34px;max-width:60ch}
+
+  .passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;counter-reset:p}
+  .passos li{counter-increment:p}
+  .passos li::before{content:counter(p);display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-deep);font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:16px;margin-bottom:12px}
+  .passos h3{font-size:16px;font-weight:600;margin:0 0 6px}
+  .passos p{margin:0;color:var(--ink-soft);font-size:14.2px}
+
+  .grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card .selo{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--brand-soft);color:var(--brand-deep);font-size:18px;margin-bottom:13px}
+  .card h3{font-size:15.5px;font-weight:600;margin:0 0 6px}
+  .card p{margin:0;color:var(--ink-soft);font-size:14.2px}
+
+  /* ---- promessas ---- */
+  .promessas{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px}
+  .promessas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 30px}
+  .promessas li{display:flex;gap:11px;align-items:flex-start}
+  .promessas .ico{color:var(--brand);margin-top:.35em;font-size:15px}
+  .promessas strong{display:block;font-weight:600;font-size:14.5px}
+  .promessas span.t{color:var(--ink-soft);font-size:14px}
+
+  /* ---- fecho ---- */
+  .fecho{text-align:center;padding:66px 0 74px;border-top:1px solid var(--line)}
+  .fecho h2{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(23px,3.4vw,30px);letter-spacing:-.015em;margin:0 0 12px}
+  .fecho p{color:var(--ink-soft);margin:0 auto 26px;max-width:48ch}
+
+  footer.pe{border-top:1px solid var(--line);background:var(--surface);padding:26px 0 34px}
+  footer.pe .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  footer.pe p{margin:0;font-size:12.8px;color:var(--ink-soft);max-width:62ch}
+  footer.pe a{color:var(--brand-deep)}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <p class="nome">Banca<span class="mark">.</span></p>
+      <span class="sub">OAB · 1ª fase</span>
+    </div>
+    <!-- O rótulo é trocado por JS quando este navegador já tem sessão
+         guardada. O padrão do HTML é o caso de quem chega pela primeira vez —
+         se o script não rodar, o link continua correto e funcional. -->
+    <a class="btn" id="entrar" href="app.html">Entrar</a>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <div class="hero wrap">
+    <h1>Estude para a 1ª fase da OAB com as questões que já caíram.</h1>
+    <p class="lead">Dezesseis exames inteiros, do XXXII ao XLVII, com comentário de
+      cada alternativa, revisão espaçada e a estatística de como as outras
+      pessoas responderam. Funciona no celular — inclusive sem internet.</p>
+    <div class="cta">
+      <a class="btn primary big" id="cta" href="app.html">Começar a estudar</a>
+      <a class="btn big" href="#dentro">Ver o que tem dentro</a>
+    </div>
+    <p class="obs">Gratuito. Não pede cartão.</p>
+  </div>
+
+  <div class="nums">
+    <div class="wrap">
+      <ul>
+        <li><span class="n">1.280</span><span class="r">questões de prova, com o gabarito oficial</span></li>
+        <li><span class="n">16</span><span class="r">Exames de Ordem, de 2021 a 2026</span></li>
+        <li><span class="n">20</span><span class="r">disciplinas cobradas na 1ª fase</span></li>
+        <li><span class="n">198</span><span class="r">assuntos para filtrar o estudo</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="faixa" aria-labelledby="t-como">
+    <div class="wrap">
+      <h2 id="t-como">Como funciona</h2>
+      <p class="intro">Três passos. O terceiro é o que separa estudar de só
+        responder questão.</p>
+      <ol class="passos">
+        <li>
+          <h3>Monte a sessão</h3>
+          <p>Filtre por disciplina, assunto, exame ou ano — ou peça só as que
+            você errou. A quantidade é sua: 10, 40, ou o número que quiser.</p>
+        </li>
+        <li>
+          <h3>Responda e diga como foi</h3>
+          <p>Acertou porque sabia ou porque chutou? Errou feio ou foi
+            descuido? Essa resposta é mais importante do que o acerto.</p>
+        </li>
+        <li>
+          <h3>A questão volta no dia certo</h3>
+          <p>O intervalo até a próxima vez é calculado a partir do que você
+            respondeu. Você não precisa lembrar de revisar nada.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="faixa" id="dentro" aria-labelledby="t-dentro">
+    <div class="wrap">
+      <h2 id="t-dentro">O que tem dentro</h2>
+      <p class="intro">Nada aqui é enfeite: cada peça existe porque resolve um
+        problema concreto de quem estuda por questão.</p>
+      <ul class="grade">
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></svg></span>
+          <h3>Revisão espaçada</h3>
+          <p>O que você errou volta amanhã. O que você sabia de cor volta daqui
+            a meses. O intervalo se reajusta a cada resposta.</p>
+        </li>
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2.5a2 2 0 0 0-1.6.8L8 14.333 6.1 11.8a2 2 0 0 0-1.6-.8H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M7.066 4.76A1.665 1.665 0 0 0 4 5.668a1.667 1.667 0 0 0 2.561 1.406c-.131.389-.375.804-.777 1.22a.417.417 0 1 0 .6.58c1.486-1.54 1.293-3.214.682-4.112zm4 0A1.665 1.665 0 0 0 8 5.668a1.667 1.667 0 0 0 2.561 1.406c-.131.389-.375.804-.777 1.22a.417.417 0 1 0 .6.58c1.486-1.54 1.293-3.214.682-4.112z"/></svg></span>
+          <h3>Comentário de cada alternativa</h3>
+          <p>Por que a certa está certa <em>e</em> por que cada errada está
+            errada. Saber onde você tropeçou vale mais que o gabarito.</p>
+        </li>
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path fill-rule="evenodd" d="M3.112 5.112a3 3 0 0 0-.17.613C1.266 6.095 0 7.555 0 9.318 0 11.366 1.708 13 3.781 13H11l-1-1H3.781C2.231 12 1 10.785 1 9.318c0-1.365 1.064-2.513 2.46-2.666l.446-.05v-.447q0-.113.018-.231zm2.55-1.45-.725-.725A5.5 5.5 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773a3.2 3.2 0 0 1-1.516 2.711l-.733-.733C14.498 11.378 15 10.626 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3c-.875 0-1.678.26-2.339.661z"/><path d="m13.646 14.354-12-12 .708-.708 12 12z"/></svg></span>
+          <h3>Funciona sem internet</h3>
+          <p>Responda no metrô. As respostas ficam numa fila no próprio
+            aparelho e sobem sozinhas quando a rede volta.</p>
+        </li>
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1zm1 12h2V2h-2zm-3 0V7H7v7zm-5 0v-3H2v3z"/></svg></span>
+          <h3>Estatística por alternativa</h3>
+          <p>Quantas pessoas marcaram cada letra — na primeira tentativa e
+            depois de terem estudado. Dá para ver qual pegadinha funcionou.</p>
+        </li>
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 13A5 5 0 1 1 8 3a5 5 0 0 1 0 10m0 1A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/><path d="M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg></span>
+          <h3>O Mapa</h3>
+          <p>Onde você está bem e onde não está, disciplina por disciplina e
+            assunto por assunto — para o estudo ir onde dói.</p>
+        </li>
+        <li class="card">
+          <span class="selo" aria-hidden="true"><svg class="ico" viewBox="0 0 16 16" fill="currentColor" focusable="false"><path fill-rule="evenodd" d="M0 3.5A.5.5 0 0 1 .5 3H1c2.202 0 3.827 1.24 4.874 2.418.49.552.865 1.102 1.126 1.532.26-.43.636-.98 1.126-1.532C9.173 4.24 10.798 3 13 3v1c-1.798 0-3.173 1.01-4.126 2.082A9.6 9.6 0 0 0 7.556 8a9.6 9.6 0 0 0 1.317 1.918C9.828 10.99 11.204 12 13 12v1c-2.202 0-3.827-1.24-4.874-2.418A10.6 10.6 0 0 1 7 9.05c-.26.43-.636.98-1.126 1.532C4.827 11.76 3.202 13 1 13H.5a.5.5 0 0 1 0-1H1c1.798 0 3.173-1.01 4.126-2.082A9.6 9.6 0 0 0 6.444 8a9.6 9.6 0 0 0-1.317-1.918C4.172 5.01 2.796 4 1 4H.5a.5.5 0 0 1-.5-.5"/><path d="M13 5.466V1.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 0 1-.41-.192m0 9v-3.932a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384l-2.36 1.966a.25.25 0 0 1-.41-.192"/></svg></span>
+          <h3>Alternativas embaralhadas</h3>
+          <p>A ordem muda a cada sessão. Você decora o conteúdo da alternativa
+            certa, não que "era a letra C".</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="faixa" aria-labelledby="t-promessas">
+    <div class="wrap">
+      <h2 id="t-promessas">O combinado</h2>
+      <p class="intro">Quatro coisas que valem tanto quanto os recursos.</p>
+      <div class="promessas">
+        <ul>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg>
+            <span><strong>O gabarito é o oficial da banca.</strong>
+              <span class="t">Ninguém edita resposta pela interface — nem o
+              administrador. Se houver erro de digitação no enunciado, você
+              relata e a correção é rastreável.</span></span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg>
+            <span><strong>Questão anulada não conta contra você.</strong>
+              <span class="t">Ela aparece, dá para ler e discutir, mas fica de
+              fora do seu aproveitamento e não entra no ciclo de revisão.</span></span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg>
+            <span><strong>Seu histórico é seu.</strong>
+              <span class="t">Cada conta só enxerga as próprias respostas, e
+              isso é garantido pelo banco de dados, não por um botão
+              escondido.</span></span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></svg>
+            <span><strong>Sair é tão fácil quanto entrar.</strong>
+              <span class="t">Você apaga a conta e tudo que ela guardou sozinho,
+              a qualquer momento, sem pedir para ninguém.</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="fecho">
+    <div class="wrap">
+      <h2>Comece pela disciplina que mais te assusta.</h2>
+      <p>Criar a conta leva menos de um minuto, e a primeira sessão pode ter
+        dez questões.</p>
+      <a class="btn primary big" id="cta2" href="app.html">Começar a estudar</a>
+    </div>
+  </div>
+
+</main>
+
+<footer class="pe">
+  <div class="wrap">
+    <p><strong>Banca. OAB</strong> — projeto independente de estudo para a 1ª
+      fase do Exame de Ordem. Não possui vínculo, patrocínio ou chancela da
+      Ordem dos Advogados do Brasil nem da Fundação Getulio Vargas. As questões
+      reproduzidas são de provas públicas, citadas com a referência da prova de
+      origem.</p>
+    <p><a href="app.html">Entrar no app</a></p>
+  </div>
+</footer>
+
+<script>
+/* O ÚNICO script de comportamento desta página, e ele não fala com a rede.
+   Esta página é estática de propósito: não tem URL do Supabase, não tem anon
+   key, não faz uma requisição sequer. Ela carrega e aparece mesmo que o banco
+   esteja fora do ar — e não há nada nela para configurar antes de publicar.
+
+   O que ele faz: se este navegador já tem sessão guardada (a MESMA chave que o
+   app usa), troca o convite de "criar conta" por "continuar". Ler o
+   localStorage aqui é seguro porque a decisão é só de ROTULAGEM — quem de fato
+   valida a sessão é o app, contra o servidor. Se a sessão tiver expirado, o
+   app pede o login de novo, que é o comportamento correto. */
+(function(){
+  var temSessao = false;
+  try{
+    var s = JSON.parse(localStorage.getItem("oab_auth") || "null");
+    temSessao = !!(s && s.access_token && s.user_id);
+  }catch(e){ /* localStorage bloqueado (aba anônima, cookies desligados):
+                segue como visitante, que é o padrão do HTML. */ }
+  if(!temSessao) return;
+  var e = document.getElementById("entrar"); if(e) e.textContent = "Ir para o app";
+  var c1 = document.getElementById("cta");  if(c1) c1.textContent = "Continuar estudando";
+  var c2 = document.getElementById("cta2"); if(c2) c2.textContent = "Continuar estudando";
+})();
+</script>
+</body>
+</html>
