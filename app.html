@@ -4302,13 +4302,18 @@ function examesReservados(){
   return roteiro?roteiro.dias.filter(d=>d.tipo==="simulado"&&d.exame&&!d.pulado&&!diaFeito(d)).map(d=>String(d.exame)):[];
 }
 /** A revisão do dia. Sem teto, as vencidas passam de cem por dia na segunda
- *  semana e o plano morre ali. Entram primeiro as erradas, depois os assuntos
- *  que mais caem. O que sobra não se perde: disputa de novo amanhã. */
+ *  semana e o plano morre ali. Entram primeiro os erros que ainda não voltaram
+ *  nenhuma vez; depois, o peso do assunto × os dias sem ver a questão. Não ponha
+ *  TODA errada na frente: a que erra de novo volta no dia seguinte e toma a vaga
+ *  das outras (DECISOES §33). O que sobra disputa de novo amanhã. */
 function escolheRevisao(d){
   const teto=regra("roteiro.revisao_max")*(d.tipo==="revisao"?2:1);
-  const p=pesosDaProva(Q), errou=q=>{const a=answers.get(q.id);return a&&!a.correta?1:0};
-  return paraRevisar().map(q=>({id:q.id,e:errou(q),p:p.get(chaveTema(q))||0,due:reviews.get(q.id).due}))
-    .sort((a,b)=>b.e-a.e||b.p-a.p||(a.due<b.due?-1:a.due>b.due?1:0)).slice(0,teto).map(x=>x.id);
+  const p=pesosDaProva(Q), h=hojeISO();
+  return paraRevisar().map(q=>{
+    const a=answers.get(q.id), r=reviews.get(q.id);
+    const sem=a&&a.at?Math.max(1,diasEntre(isoDe(new Date(a.at)),h)):1;
+    return{id:q.id,e:a&&!a.correta&&(r.lapses||0)<2?1:0,v:(p.get(chaveTema(q))||0)*sem,due:r.due};
+  }).sort((a,b)=>b.e-a.e||b.v-a.v||(a.due<b.due?-1:a.due>b.due?1:0)).slice(0,teto).map(x=>x.id);
 }
 /** Quantos acertos o histórico sugere numa prova de 80, com faixa. Só aparece
  *  com resposta suficiente: antes disso seria chute com cara de conta. */
@@ -4599,6 +4604,22 @@ const ESTUDOS=[
    a:"Em simulações de prova com estudantes de Direito, treinar só uma parte dos fatos de um caso prejudicou a lembrança da parte não treinada.",
    f:"É um dos motivos para o roteiro cobrir muitos assuntos em vez de esgotar poucos.",
    l:"Amostra pequena (32 pessoas no primeiro experimento), caso fictício e teste minutos depois. É um alerta, não uma prova."},
+  {r:"Cooper e Gurung (2018)",u:"https://scholarship.law.slu.edu/lj/vol62/iss2/9/",
+   a:"Em duas faculdades de Direito dos Estados Unidos, quem dizia estudar com questões tendia a ter notas maiores (correlação de 0,30 e 0,27). Quem ficava só em ler e fichar, sem praticar, tendia a ter notas menores.",
+   f:"O centro do roteiro é resolver questões, e a leitura entra para corrigir o que faltou.",
+   l:"Foi um questionário. Ele mostra que as duas coisas andam juntas, não que uma causa a outra, e a relação é moderada."},
+  {r:"Pan e Rickard (2018)",u:"https://doi.org/10.1037/bul0000151",
+   a:"Juntando 122 experimentos, testar-se ajudou também em perguntas diferentes das treinadas (efeito médio de 0,40, entre pequeno e moderado).",
+   f:"É o que sustenta treinar com provas antigas, já que as questões da sua prova serão outras.",
+   l:"O efeito variou bastante e foi fraco para a matéria que foi lida, mas não testada. Por isso o roteiro passa por quase todos os assuntos."},
+  {r:"Lindsey, Shroyer, Pashler e Mozer (2014)",u:"https://doi.org/10.1177/0956797613504302",
+   a:"Com 179 alunos de espanhol e o mesmo tempo de estudo, a revisão escolhida para cada um rendeu 10% mais retenção do que uma revisão espaçada igual para todos, numa prova cerca de um mês depois do semestre.",
+   f:"A revisão do dia é escolhida pelas suas respostas e pelo tempo sem ver cada questão.",
+   l:"Eram palavras e frases em espanhol, com adolescentes. O app usa uma regra bem mais simples que a do estudo."},
+  {r:"Dunlosky, Greve, Badali, Wissman e Rawson (2023)",u:"https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-successive-relearning-dunlosky-greve-badali-wissman-rawson.pdf",
+   a:"Os autores reúnem estudos em que o aluno volta ao mesmo conteúdo em dias diferentes até acertar de novo. Num curso de Psicologia, isso rendeu cerca de 10% a mais na prova da disciplina.",
+   f:"Um erro novo tem prioridade na revisão, e a questão volta em outros dias mesmo depois do acerto.",
+   l:"São poucos estudos em cursos reais, quase todos com definições. Em problemas de probabilidade, o ganho foi pequeno."},
   {r:"Greving e Richter (2018)",u:"https://doi.org/10.3389/fpsyg.2018.02412",
    a:"Numa disciplina universitária real, responder questões de múltipla escolha sem receber a correção não ajudou mais do que reler o resumo.",
    f:"Por isso os blocos corrigem na hora e oferecem a fundamentação. Leia-a, sobretudo quando errar.",
@@ -4619,11 +4640,12 @@ function metodologia(){
   const sec=(t,ps)=>{const d=el("details","acc");d.append(el("summary",null,t));
     const b=el("div","body");ps.forEach(x=>b.append(typeof x==="string"?el("p",null,x):x));d.append(b);w.append(d)};
   sec("Como o plano é calculado",[
+    "Quanto cada matéria cai. O edital do 48º Exame fixa 80 questões e só garante 15% delas (12) para Ética, Direitos Humanos e Filosofia, somadas. Ele não diz quantas são de cada matéria. Mas as provas do 38º ao 47º repetiram a mesma divisão: 8 de Ética; 6 de Constitucional, Civil e Processo Civil; 12 de Penal e Processo Penal somados; 5 de Administrativo, Tributário, Trabalho e Processo do Trabalho; 4 de Empresarial; e 2 de cada uma das outras nove.",
     "Quanto cada assunto cai. O app conta as questões de cada disciplina nos dez exames mais recentes e, dentro dela, a fatia de cada assunto em todo o acervo.",
     "Quanto você ainda pode melhorar. É a sua taxa de acerto no assunto, descontado o chute. Com poucas respostas, ela parte da média da disciplina.",
     "Valor da próxima questão = quanto o assunto cai × quanto falta dominar × retorno decrescente. O app vai escolhendo as questões de maior valor até encher os dias.",
     "Os exames mais recentes que você ainda não abriu ficam guardados para os simulados de domingo. O último dia é só de revisão.",
-    "A revisão do dia tem teto de "+regra("roteiro.revisao_max")+" questões (o dobro nos dias só de revisão). Entram primeiro as erradas e depois os assuntos que mais caem."]);
+    "A revisão do dia tem teto de "+regra("roteiro.revisao_max")+" questões (o dobro nos dias só de revisão). Entram primeiro os erros que ainda não voltaram. Depois contam dois pontos juntos: quanto o assunto cai e há quantos dias você não vê a questão."]);
   sec("Os estudos",ESTUDOS.map(e=>{
     const d=el("div","rot-est"), a=el("a",null,e.r);a.href=e.u;a.target="_blank";a.rel="noopener noreferrer";
     const t=el("p");t.append(a);d.append(t);
@@ -4631,7 +4653,8 @@ function metodologia(){
     return d}));
   sec("O que não sabemos",[
     "Nenhum desses estudos foi feito com o Exame de Ordem. A combinação deles neste roteiro é nossa e ainda não foi testada com candidatos.",
-    "Não encontramos tabela oficial de questões por assunto. O peso vem do que já caiu, e a próxima prova pode ser diferente.",
+    "A divisão por matéria se repetiu em dez provas, mas o edital não obriga a banca a mantê-la. Por assunto, dentro de cada matéria, não há tabela nenhuma: o peso vem do que já caiu.",
+    "A ordem das revisões foi escolhida em simulações no computador, com vários modelos de memória. Nenhuma foi feita com candidatos, e com 30 revisões por dia parte das questões não volta antes da prova.",
     "Testamos o cálculo escondendo um exame por vez, do 32º ao 47º, e montando com os outros um plano de um mês, com 25 questões por dia e quatro simulados. Em média, 89% das questões do exame escondido eram de assuntos treinados com três questões ou mais. Com os mesmos simulados e questões sorteadas, seriam 80%.","Isso mede assunto treinado, não acerto: 89% não é a sua nota. E o passado ajuda pouco a adivinhar os assuntos da próxima prova. Por isso o plano passa por quase todos, em vez de apostar em poucos."]);
   return w;
 }
