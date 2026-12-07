@@ -4131,8 +4131,8 @@ const entraNaEstatistica=id=>{const q=qById.get(id);return!!q&&!q.anulada};
    ============================================================ */
 /** Quantas questões de cada assunto se esperam numa prova de 80.
  *  Cota da disciplina (média dos 10 exames mais recentes) × a fatia do assunto
- *  dentro dela no acervo inteiro. O meio ponto somado evita que assunto raro
- *  valha zero. Anulada conta aqui: ela caiu, que é o que se quer medir. */
+ *  dentro dela no acervo inteiro, puxada para a média: as 3 questões somadas a
+ *  cada assunto são medidas, não gosto (DECISOES §33). Anulada conta: ela caiu. */
 const chaveTema=q=>q.disciplina+"|"+q.tema;
 function pesosDaProva(qs){
   const exs=[...new Set(qs.map(q=>+q.exame))].sort((a,b)=>b-a).slice(0,10), rec=new Set(exs);
@@ -4146,7 +4146,7 @@ function pesosDaProva(qs){
   });
   const p=new Map();
   Object.keys(n).forEach(k=>{const d=k.slice(0,k.indexOf("|"));
-    p.set(k,(cota[d]||0)*(n[k]+.5)/(total[d]+.5*temas[d]))});
+    p.set(k,(cota[d]||0)*(n[k]+3)/(total[d]+3*temas[d]))});
   return p;
 }
 /** Chance de acerto por assunto. Com poucas respostas o número próprio é ruído,
@@ -4198,7 +4198,7 @@ function tiposDeDia(inicio,ate){
  *     muitos assuntos em vez de esgotar poucos.
  *  3. Os assuntos são distribuídos em dias, os de maior valor primeiro (assim a
  *     revisão espaçada tem tempo de trazê-los de volta), misturando disciplinas. */
-const SATURA=4, ESTREIA_TEMA=3;
+const SATURA=2, ESTREIA_TEMA=3;
 function montaRoteiro(o){
   const {qs,resp,inicio,ate,porDia}=o, fora=o.fora||new Set();
   const dias=tiposDeDia(inicio,ate);
@@ -4632,7 +4632,7 @@ function metodologia(){
   sec("O que não sabemos",[
     "Nenhum desses estudos foi feito com o Exame de Ordem. A combinação deles neste roteiro é nossa e ainda não foi testada com candidatos.",
     "Não encontramos tabela oficial de questões por assunto. O peso vem do que já caiu, e a próxima prova pode ser diferente.",
-    "Testamos o cálculo tentando prever os exames 43 a 47 só com os anteriores. Em média, 85% das questões eram de assuntos que o plano teria incluído. Isso mede cobertura, não acerto: ter visto o assunto não garante a questão."]);
+    "Testamos o cálculo escondendo um exame por vez, do 32º ao 47º, e montando com os outros um plano de um mês, com 25 questões por dia e quatro simulados. Em média, 89% das questões do exame escondido eram de assuntos treinados com três questões ou mais. Com os mesmos simulados e questões sorteadas, seriam 80%.","Isso mede assunto treinado, não acerto: 89% não é a sua nota. E o passado ajuda pouco a adivinhar os assuntos da próxima prova. Por isso o plano passa por quase todos, em vez de apostar em poucos."]);
   return w;
 }
 
