@@ -911,15 +911,28 @@ async function push(req){
 /** Erro definitivo (dado inválido) não pode travar a fila para sempre. */
 const erroDefinitivo=st=>st>=400&&st<500&&st!==401&&st!==408&&st!==429;
 
+/* Nova tentativa sozinha. Sem ela, a fila só andava com outra escrita, com o
+   evento "online" ou recarregando a página — e o "online" não dispara numa
+   falha passageira (servidor fora por um instante, Wi-Fi que piscou), porque o
+   navegador nunca chegou a se dar por desconectado. O selo ficava em "offline
+   · 1 pendente" com a internet funcionando (DECISOES §2). Espera dobra a cada
+   falha, de 5 s até 1 min, para não martelar um servidor caído. */
+let tentaT=null, tentaMs=0;
+function tentaDeNovo(){
+  if(tentaT)return;
+  tentaMs=Math.min(tentaMs?tentaMs*2:5000,60000);
+  tentaT=setTimeout(()=>{tentaT=null;drenar()},tentaMs);
+}
 async function drenar(){
   if(drenando||!authed())return;
   drenando=true;
+  let falhou=false, deNovo=false;
   try{
     // Ponto único de saída da fila: é aqui que se confere o dono, e não em
     // loadAll, para valer também para o drenar disparado por push() e pelo
     // evento "online".
     await conferirDonoDaFila();
-    const itens=await outAll();
+    const itens=await outAll(), vistos=new Set(itens.map(it=>it.id));
     for(const it of itens){
       try{
         const r=await api(it.path,{method:it.method,
@@ -936,12 +949,19 @@ async function drenar(){
           toast("Uma alteração foi recusada pelo servidor e não pôde ser salva. Recarregue os dados para conferir o seu progresso.");
         }
         await outDel(it.id);
-      }catch(e){ semRede=true;break }   // rede caiu: para e tenta depois
+      }catch(e){ semRede=true;falhou=true;break }   // rede caiu: para e tenta depois
     }
-    const n=await outCount();
-    if(n===0)semRede=false;
-    pendentes=n;
+    // A lista acima é um retrato tirado no começo. O que push() enfileirou
+    // durante o envio ficou de fora — e o drenar() dele voltou na hora,
+    // porque este estava rodando. Sem a segunda volta, a última resposta
+    // antes de a pessoa parar ficava presa em "salvando 1…".
+    const resto=await outAll();
+    deNovo=!falhou&&resto.some(it=>!vistos.has(it.id));
+    if(!resto.length){semRede=false;tentaMs=0}
+    else if(!deNovo)falhou=true;   // sobrou o que já se tentou: espera e tenta
+    pendentes=resto.length;
   }finally{drenando=false;setSync()}
+  if(deNovo)drenar(); else if(falhou&&pendentes)tentaDeNovo();
 }
 /** Grava o retrato local do progresso. Agrupado: finalizar um simulado de 80
  *  questões chama push() ~160 vezes, e serializar o estado inteiro a cada uma
@@ -960,7 +980,9 @@ function gravarSnapshot(){
   });
 }
 function salvarSnapshot(){if(snapT)return;snapT=setTimeout(gravarSnapshot,400)}
-window.addEventListener("online",()=>{semRede=false;setSync();drenar()});
+window.addEventListener("online",()=>{semRede=false;tentaMs=0;setSync();drenar()});
+// voltar à aba (celular que dormiu, notebook que acordou) é a hora de tentar
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pendentes){tentaMs=0;drenar()}});
 window.addEventListener("offline",()=>{semRede=true;setSync()});
 // fechar a aba não pode levar o snapshot pendente junto
 window.addEventListener("pagehide",()=>{if(snapT){clearTimeout(snapT);gravarSnapshot()}});
