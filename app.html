@@ -369,6 +369,7 @@
     text-decoration:underline;text-decoration-color:rgba(31,122,84,.4);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
   .link-pdf:hover{color:var(--brand-deep);text-decoration-color:currentColor}
   .link-pdf .ico-ext{width:.8em;height:.8em;margin-left:.4em;opacity:.75}
+  .link-pdf .pdf-tam{display:inline-block;color:var(--ink-soft);font-weight:400;white-space:pre}   /* inline-block: o sublinhado do link não passa para o tamanho */
   .btn.sm{padding:6px 11px;font-size:12.5px;color:var(--ink-soft);border-color:var(--line);background:transparent}
   .btn.sm:hover:not(:disabled){color:var(--ink);border-color:var(--line-strong)}
   a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
@@ -4067,17 +4068,43 @@ function arranjaAcoes(bar){
  *  a página vêm do acervo (`prova_cadernos.arquivo`, `questions.pagina_ini`),
  *  nunca montados aqui. `#page=` é o jeito padrão de abrir numa página — os
  *  leitores de PDF do computador obedecem; o do celular costuma abrir na
- *  primeira, e por isso o botão diz o número da página. Sem arquivo no
- *  acervo (meta antigo em cache, prova sem PDF), o botão não aparece. */
+ *  primeira, e por isso o link diz o número da página. Sem arquivo no
+ *  acervo (meta antigo em cache, prova sem PDF), o link não aparece. */
+/* Tamanho do PDF: perguntado ao próprio site (HEAD, só o cabeçalho, sem
+   baixar o arquivo), uma vez por prova e por abertura do app. Nada cravado no
+   código: o número dito é o do arquivo que está no ar. Sem rede, ou sem
+   Content-Length, o tamanho simplesmente não aparece. */
+const tamPdf=new Map();   // arquivo → bytes (null = não deu para saber)
+function textoTamanho(b){return (b/1048576).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" MB"}
+function pedeTamanhoPdf(arq,url){
+  if(tamPdf.has(arq))return;
+  tamPdf.set(arq,null);
+  fetch(url,{method:"HEAD",cache:"force-cache"}).then(r=>{
+    const n=r.ok?Number(r.headers.get("content-length")):0;
+    if(!n)return;
+    tamPdf.set(arq,n);
+    // completa o link que já está na tela, sem redesenhar a página
+    document.querySelectorAll('a.link-pdf[data-arquivo]').forEach(a=>{if(a.dataset.arquivo===arq)poeTamanho(a,n)});
+  }).catch(()=>{});
+}
+function poeTamanho(a,n){
+  const t=a.querySelector(".pdf-tam");if(t)t.textContent=" · "+textoTamanho(n);
+  a.setAttribute("aria-label",a.dataset.rotulo+", "+textoTamanho(n)+", em nova aba");
+}
 function linkPdf(q){
   if(!q.arquivo)return null;
   // Link, não botão: leva a outro documento (numa aba nova), não age sobre a
   // sessão. A seta "sair da caixa" no fim diz que abre fora do app.
   const a=el("a","link-pdf");
-  a.href="provas/"+encodeURIComponent(q.arquivo)+(q.pagina?"#page="+q.pagina:"");
-  a.target="_blank";a.rel="noopener";
-  a.append(icone("file-earmark-pdf"),el("span","ico-tx","PDF da prova"+(q.pagina?" (p. "+q.pagina+")":"")),icone("box-arrow-up-right",{cls:"ico-ext"}));
-  a.setAttribute("aria-label","Abrir o PDF oficial da prova"+(q.pagina?" na página "+q.pagina:"")+", em nova aba");
+  const url="provas/"+encodeURIComponent(q.arquivo);
+  a.href=url+(q.pagina?"#page="+q.pagina:"");
+  a.target="_blank";a.rel="noopener";a.dataset.arquivo=q.arquivo;
+  a.append(icone("file-earmark-pdf"),el("span","ico-tx","Ver na prova original"+(q.pagina?" (p. "+q.pagina+")":"")),
+    el("span","pdf-tam",""),icone("box-arrow-up-right",{cls:"ico-ext"}));
+  a.dataset.rotulo="Ver na prova original, em PDF"+(q.pagina?", na página "+q.pagina:"");
+  a.setAttribute("aria-label",a.dataset.rotulo+", em nova aba");
+  const n=tamPdf.get(q.arquivo);
+  if(n)poeTamanho(a,n);else pedeTamanhoPdf(q.arquivo,url);
   return a;
 }
 /** Veredito: colorido, curto, para bater o olho. */
