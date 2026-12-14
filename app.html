@@ -87,8 +87,9 @@
   .btn:disabled,.btn.primary:disabled,.btn.danger:disabled{
     background:var(--surface-2);border-color:var(--line);color:var(--ink-soft);
     opacity:.75;box-shadow:none;cursor:default}
-  input[type=text],input[type=email],input[type=password],input[type=date],select{background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:var(--ink);width:100%;transition:border-color .13s}
-  input[type=text]:hover,input[type=email]:hover,input[type=password]:hover,select:hover{border-color:var(--ink-soft)}
+  input[type=search]{-webkit-appearance:none;appearance:none}
+  input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select{background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:var(--ink);width:100%;transition:border-color .13s}
+  input[type=text]:hover,input[type=email]:hover,input[type=password]:hover,input[type=search]:hover,select:hover{border-color:var(--ink-soft)}
   input::placeholder{color:var(--ink-soft);opacity:.65}
   /* Campo travado: fundo recuado e ponteiro de seta (não o cursor de texto),
      que já diz "não se digita aqui" sem o símbolo de proibido. */
@@ -234,7 +235,59 @@
   .alt .key{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line-strong);display:grid;place-items:center;font-weight:600;font-size:12.5px;color:var(--ink-soft)}
   .alt[aria-pressed="true"]{border-color:var(--brand);background:var(--acerto-soft)}
   .alt[aria-pressed="true"] .key{border-color:var(--brand);background:var(--brand);color:#fff}
+  .tags-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .tags-disp,.tags-ativas{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);min-width:0}
+  .busca-campo{position:relative;margin-bottom:10px}
+  .busca-campo .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-soft);pointer-events:none}
+  .busca-campo input[type=search]{padding-left:33px}
+  .tags-lista,.tags-sel{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+  .tags-lista{max-height:clamp(180px,40vh,340px);overflow-y:auto;padding:2px}
+  .tagchip{font-size:12.5px;padding:5px 10px;text-align:left;border-radius:14px}
+  .tags-pe .linkbtn{white-space:nowrap;font-size:12.5px}
+  .tagchip .chip-n{font-variant-numeric:tabular-nums}
+  .tagchip.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-deep)}
+  .tagchip.on .chip-n{color:var(--brand-deep)}
+  .tagchip .tag-x{margin-left:5px;vertical-align:-.15em}
+  .tags-nota{margin:8px 0 0;font-size:12px}
+  .tags-orig{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--ink);cursor:pointer}
+  .tags-orig input{margin:0;cursor:pointer}
+  .tags-aviso{margin:4px 0 0;font-size:12px}
+  .tags-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .tags-tit{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .tags-vazio{margin:0;font-size:12.5px}
+  .tags-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}
+  .tags-total{font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+  /* celular: um bloco embaixo do outro, as escolhidas primeiro */
+  @media(max-width:639px){.tags-wrap{grid-template-columns:minmax(0,1fr)}.tags-ativas{order:-1}}
   .alt.locked{cursor:default}
+  .alt-linha{display:flex;gap:0;align-items:stretch;touch-action:pan-y;transition:transform .18s ease-out;position:relative}
+  .alt-linha.arrastando{transition:none}
+  .alt-linha .alt{flex:1;min-width:0}
+  .alt.riscada .tx{color:var(--ink-soft);text-decoration:line-through;font-style:italic}
+  .alt.riscada .key{color:var(--ink-soft);border-style:dashed}
+  .alt-linha.pronta .alt{border-color:var(--ink-soft);background:var(--surface-2)}
+  /* Alternativa + riscar = UM bloco: cantos arredondados só nas pontas, sem
+     vão, e a borda direita da alternativa é a única linha entre os dois. As
+     bordas de cima, de baixo e da direita do botão de riscar acompanham a cor
+     da alternativa (escolhida, mouse em cima). Sem botão de riscar (questão
+     já respondida, ou celular, onde ele só existe para leitor de tela) a
+     alternativa volta a ter os quatro cantos. */
+  .alt-linha .alt:not(:last-child){border-radius:11px 0 0 11px}
+  .risca{flex:none;width:44px;border:1px solid var(--line);border-left:0;border-radius:0 11px 11px 0;background:var(--surface);color:var(--ink-soft);cursor:pointer;display:grid;place-items:center;transition:.13s}
+  .risca:hover{background:var(--surface-2);color:var(--ink)}
+  .risca[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
+  .alt-linha:has(.alt[aria-pressed="true"]) .risca{border-color:var(--brand)}
+  .alt-linha:has(.alt:hover:not(.locked)) .risca{border-color:var(--line-strong)}
+  .alt-linha:has(.risca:hover) .alt:not(.locked){border-color:var(--line-strong)}
+  .alt-linha:has(.risca:hover) .risca{border-color:var(--line-strong)}
+  .risca .ico{width:17px;height:17px}
+  @keyframes peek{0%,100%{transform:translateX(0)}35%,55%{transform:translateX(-34px)}}
+  .alt-linha.peek{animation:peek 1.1s ease-in-out}
+  /* celular: o botão de riscar sai da vista (o gesto toma o lugar), mas
+     continua no DOM, alcançável por leitor de tela — quem navega por gestos
+     do leitor não consegue "deslizar a linha" */
+  @media(max-width:639px){.risca{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+    .alt-linha .alt:not(:last-child){border-radius:11px}}
   .alt.correct{border-color:var(--acerto);background:var(--acerto-soft)}.alt.correct .key{border-color:var(--acerto);background:var(--acerto);color:#fff}
   .alt.wrong{border-color:var(--erro);background:var(--erro-soft)}.alt.wrong .key{border-color:var(--erro);background:var(--erro);color:#fff}
   /* veredito: relance de 2 segundos, por isso colorido e compacto */
@@ -282,14 +335,56 @@
   .stats .como b{color:var(--ink);font-weight:600}
   .cmt .att{border-left:3px solid var(--foco);background:var(--foco-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:9px 0 0;color:#59410c;line-height:1.55}
   .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .actbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  /* Rodapé da questão (DECISOES §36): quatro arranjos, escolhidos por medida
+     em arranjaAcoes() — não por largura de tela, porque o que cabe depende do
+     texto dos botões ("Ver por que a B está incorreta" é longo).
+       m1   [principal] [Caderno] [Pular] ······ [« q/T »] [Concluir]
+       m2   [principal ─────────────────────────────────────────────]
+            [Pular] [Caderno] ··················· [« q/T »] [Concluir]
+       m25  [principal ───────────────]  /  [Pular] [Caderno] ··· [« q/T »]  /  ··· [Concluir]
+       mm   [principal ───────────────]  /  [Pular] ··· [« q/T »]  /  [Caderno] ··· [Concluir]
+       mmp  [principal] / [explicação, linha inteira] / [Caderno] [« q/T »] [Concluir]
+            (em fila, à esquerda, sem quebra forçada) — quando nem a 2ª linha
+            do mm cabe
+     Mesma altura e mesma fonte para todos. */
+  .actbar{margin-top:16px}
+  .act-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .act-row+.act-row{margin-top:8px}
+  .act-esp{flex:1 1 16px;min-width:16px}
+  .act-row>.btn:only-child{flex:1}
+  .actbar .btn{min-height:38px;white-space:nowrap}
+  .actbar .pager{min-height:38px}
+  /* medição: cada peça no tamanho natural, sem quebrar linha */
+  .actbar.medindo .act-row{flex-wrap:nowrap}
+  /* sem transição: o .btn anima "all", e a medida sairia no meio da animação */
+  .actbar.medindo .act-row>*{flex:none!important;transition:none!important}
+  .actbar .btn{transition-property:background-color,border-color,color,box-shadow}
+  /* Depois do cartão: o link da prova, no começo da linha dos atalhos. No
+     celular a linha dos atalhos some (não há teclado), e o link fica. */
+  .pos-card{margin-top:14px;text-align:center;line-height:1.9}
+  .pos-card .kbdhint{display:inline;margin:0}
+  .pos-card .kbdhint .sep{margin:0 8px;color:var(--line-strong)}
+  @media (hover:none),(pointer:coarse){.pos-card .kbdhint{display:none}}
+  .link-pdf{display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:var(--brand);
+    text-decoration:underline;text-decoration-color:rgba(31,122,84,.4);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
+  .link-pdf:hover{color:var(--brand-deep);text-decoration-color:currentColor}
+  .link-pdf .ico-ext{width:.8em;height:.8em;margin-left:.4em;opacity:.75}
+  .btn.sm{padding:6px 11px;font-size:12.5px;color:var(--ink-soft);border-color:var(--line);background:transparent}
+  .btn.sm:hover:not(:disabled){color:var(--ink);border-color:var(--line-strong)}
+  a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  @media(max-width:639px){
+    /* o paginador encolhe antes de o arranjo precisar de mais uma linha */
+    .pager button{padding:8px 10px}
+    .pager .pager-campo{padding:0 8px 0 2px}
+    .pos-card .link-pdf{padding:9px 2px}   /* alvo de toque com folga, sem virar botão */
+  }
   /* Paginador da sessão: [ « ][ q / T ][ » ], no mesmo componente emendado dos
      grupos do seletor. O miolo é ao mesmo tempo mostrador e campo. */
   .pager{flex:none}
   .pager button{font-size:15px;line-height:1;padding:8px 13px;font-weight:600}
   .pager .pager-campo{display:flex;align-items:center;gap:1px;padding:0 11px 0 3px;
     background:var(--surface-2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
-  .pager .pager-campo input[type=text]{width:44px;border:0;background:transparent;border-radius:0;
+  .pager .pager-campo input[type=text]{width:calc(var(--dig,3) * 1ch + 8px);min-width:24px;border:0;background:transparent;border-radius:0;
     text-align:right;padding:8px 2px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
   .pager .pager-total{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
   .spinner{width:15px;height:15px;border:2px solid var(--line-strong);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px}
@@ -304,6 +399,22 @@
   .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
   .bar-head .name{font-weight:500;font-size:14px}.bar-head .val{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
   .foco-tag{margin-left:8px;font-size:10.5px;font-weight:600;color:var(--foco);background:var(--foco-soft);border:1px solid #e0c896;padding:1px 7px;border-radius:999px}
+  .rev-linha{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rev-linha:last-child{border-bottom:0}
+  .rev-linha .nome{flex:1;font-weight:500;font-size:14px}.rev-linha .n{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .rev-semana{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+  .rev-semana li{border:1px solid var(--line);border-radius:9px;padding:8px 2px;background:var(--surface-2)}
+  .rev-semana .d{display:block;font-size:11.5px;color:var(--ink-soft)}.rev-semana .n{display:block;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums;color:var(--roxo)}
+  .rev-semana .n.zero{color:var(--ink-soft);font-weight:400}
+  .bar-det{border-bottom:1px solid var(--line)}.bar-det:last-child{border-bottom:0}
+  .bar-det>summary{list-style:none;cursor:pointer;border-radius:8px}
+  .bar-det>summary::-webkit-details-marker{display:none}
+  .bar-det>summary .bar-row{border-bottom:0}
+  .bar-det>summary:hover .name{color:var(--brand-deep)}
+  .bar-det .bar-head .val{margin-left:auto}
+  .bar-seta{flex:none;color:var(--ink-soft);transition:transform .15s;align-self:center}
+  .bar-det[open] .bar-seta{transform:rotate(180deg)}
+  .bar-temas{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid var(--line)}
+  .bar-row.sub{padding:7px 0}.bar-row.sub .name{font-size:13px;font-weight:400}.bar-row.sub .track{height:6px}
   .track{height:9px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}.fill{height:100%;border-radius:6px;transition:width .5s}
   .focus-box{background:var(--foco-soft);border:1px solid #e0c896;border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
   .focus-box h3{margin:0 0 8px;font-size:14px;color:#6d4d0d;font-weight:600;display:flex;align-items:center}
@@ -350,6 +461,7 @@
   .aceite input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
   .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer}
   .linkbtn:hover{color:var(--brand-deep)}
+  .linkbtn:disabled{color:var(--ink-soft);text-decoration:none;cursor:default;opacity:.7}
   /* chip pequeno marcado: o mesmo verde do resto: escolhido é escolhido */
   .chip.sm[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
   .chip.sm[aria-pressed="true"]:hover{background:var(--brand-deep)}
@@ -432,8 +544,11 @@
   .info-i:hover{color:var(--brand)}
   .infopop{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);z-index:60;
     width:min(280px,78vw);background:var(--ink);color:#fff;font-size:12.5px;font-weight:400;line-height:1.5;
-    padding:9px 11px;border-radius:9px;box-shadow:0 10px 30px rgba(24,32,41,.22);text-align:left;white-space:normal}
-  .infopop::before{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);
+    padding:9px 11px;border-radius:9px;box-shadow:0 10px 30px rgba(24,32,41,.22);text-align:left;white-space:normal;
+    text-transform:none;letter-spacing:normal;transform:translateX(calc(-50% + var(--dx,0px)))}
+  /* --dx: deslocamento calculado em infoTip() para a dica caber dentro da caixa
+     que a recorta (a sanfona tem overflow:hidden); a seta fica sobre o "i" */
+  .infopop::before{content:'';position:absolute;bottom:100%;left:calc(50% - var(--dx,0px));transform:translateX(-50%);
     border:6px solid transparent;border-bottom-color:var(--ink)}
   /* dicas progressivas: relato (prominente, âmbar) e secundárias (sutil, tracejada) */
   .dica-relato{display:flex;gap:11px;align-items:flex-start;background:var(--foco-soft);
@@ -490,6 +605,8 @@
   .rot-est+.rot-est{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.rot-est a{color:var(--brand-deep);font-weight:600}
   @media(max-width:560px){.rot-passo{flex-wrap:wrap}.rot-corpo{flex-basis:calc(100% - 40px)}.rot-passo .btn{margin-left:38px}
     .rot-cal{gap:4px}nav.tabs button{padding:7px 11px}}
+  /* cinco abas num telefone de 360 px: o menu inteiro cabe numa linha */
+  @media(max-width:420px){nav.tabs{gap:2px;padding:3px}nav.tabs button{padding:7px 8px;font-size:13px}}
   @media(max-width:560px){.stat-grid{grid-template-columns:1fr 1fr}.brand h1{font-size:22px}
     .infopop{left:auto;right:0;transform:none}.infopop::before{left:auto;right:5px}}
 </style>
@@ -508,6 +625,7 @@
       <nav class="tabs" role="tablist" aria-label="Seções">
         <button role="tab" id="tab-estudar" data-view="estudar" aria-selected="true" aria-controls="main">Estudar</button>
         <button role="tab" id="tab-roteiro" data-view="roteiro" aria-selected="false" aria-controls="main">Roteiro</button>
+        <button role="tab" id="tab-revisao" data-view="revisao" aria-selected="false" aria-controls="main">Revisão</button>
         <button role="tab" id="tab-mapa" data-view="mapa" aria-selected="false" aria-controls="main">Mapa</button>
         <button role="tab" id="tab-ajustes" data-view="ajustes" aria-selected="false" aria-controls="main">Ajustes</button>
       </nav>
@@ -649,6 +767,7 @@ let semConteudoServidor=new Set(); // ids que o servidor não devolveu: não ins
 
 let view="estudar", mode="montar", ready=false, loadErr="";
 let filter=blankFilter(), setup={ordem:"prova",modo:"estudo",tamanho:null};
+let refinoAberto=null;   // sanfona "Exame, ano e outros refinamentos": só o título abre/fecha
 let run=null, chosen=null, chosenFor=null, busyIA=false, timerInt=null, qErro=null;
 // De QUAL questão é a busca de explicação em curso. Sem isto, sair da questão
 // enquanto a IA responde levava o esqueleto de carregamento junto: a questão
@@ -656,7 +775,10 @@ let run=null, chosen=null, chosenFor=null, busyIA=false, timerInt=null, qErro=nu
 // Ficou visível quando a cascata passou a ter um piso de 3 s por etapa.
 let busyIAQid=null;
 
-function blankFilter(){return{status:[],disciplinas:[],temas:[],exames:[],anos:[],soMarcadas:false,soRevisao:false,incluirAnuladas:false,cadernoId:null}}
+// `leis`: etiquetas de legislação (RECURSOS 97) — ids de `legislacao`, na ordem
+// em que foram escolhidos; `leisOrdem` diz se essa ordem é conhecida;
+// `soCitadas` despreza as ligações deduzidas pela matéria.
+function blankFilter(){return{status:[],disciplinas:[],temas:[],exames:[],anos:[],leis:[],leisOrdem:false,soCitadas:false,soMarcadas:false,soRevisao:false,incluirAnuladas:false,cadernoId:null}}
 
 /* ============================================================
    Configuração + autenticação
@@ -1019,6 +1141,8 @@ async function loadAll(){
   if(meta&&meta.rows&&meta.rows.length){
     aplicaMeta(meta.rows);
     aplicaBancas(meta.bancas);
+    aplicaLeis(meta.leis,meta.ligs);
+    if(!meta.ligs&&meta.ligsMapa)leisDaQ=new Map(meta.ligsMapa);
     // As réguas viajam junto do meta: sem isto, a abertura offline usaria os
     // padrões embutidos e a tela mostraria uma régua diferente da de ontem
     // (e da que o servidor aplica) até a rede responder.
@@ -1035,7 +1159,7 @@ async function loadAll(){
     await drenar();
     if(pendentes>0){setSync();return}          // fila não drenou: mantém o local
     const s2=sess();
-    const [qs,ans,mk,rv,cds,its,fls,prof,sts,greets,disc,temas,bancas,regras,rot]=await Promise.all([
+    const [qs,ans,mk,rv,cds,its,fls,prof,sts,greets,disc,temas,bancas,regras,rot,leis,ligs]=await Promise.all([
       loadMeta(),
       fetchAll("/rest/v1/answers?select=question_id,resposta,correta,answered_at&user_id=eq."+s2.user_id+"&order=question_id.asc"),
       fetchAll("/rest/v1/marks?select=question_id&user_id=eq."+s2.user_id+"&order=question_id.asc"),
@@ -1062,14 +1186,21 @@ async function loadAll(){
       // opcional: sem elas valem os padrões embutidos, e o app abre igual.
       fetchAll("/rest/v1/app_config?select=chave,valor&publico=is.true&order=chave.asc").catch(()=>[]),
       // null = não deu para ler: fica o roteiro que já está no aparelho
-      fetchAll("/rest/v1/roteiros?select=prova,ate,por_dia,dias&user_id=eq."+s2.user_id+"&order=user_id.asc").catch(()=>null)
+      fetchAll("/rest/v1/roteiros?select=prova,ate,por_dia,dias&user_id=eq."+s2.user_id+"&order=user_id.asc").catch(()=>null),
+      // legislação por questão (RECURSOS 93/97): opcional — sem ela o bloco de
+      // etiquetas de lei simplesmente não aparece. São ~1.500 ligações: fetchAll
+      // pagina, porque o PostgREST corta em 1000 sem avisar.
+      fetchAll("/rest/v1/legislacao?select=id,nome_curto,nome_longo&order=id.asc").catch(()=>null),
+      fetchAll("/rest/v1/questao_legislacao?select=question_id,legislacao_id,relacao&order=question_id.asc,legislacao_id.asc").catch(()=>null)
     ]);
     if(!qs.length)throw new Error("O banco de questões está vazio no servidor. Rode os arquivos SQL (01 e 02).");
     // o catálogo de bancas vai junto do meta no cache: sem ele, a abertura
     // local-first mostraria a referência degradada (só a sigla) por um
     // instante, até a rede responder
     aplicaConfig(regras);          // antes do render: a tela já desenha com a régua certa
-    aplicaMeta(qs);kvPut("meta",{rows:qs,bancas:bancas||[],cfg:regras||[]});
+    aplicaMeta(qs);aplicaLeis(leis,ligs);
+    kvPut("meta",{rows:qs,bancas:bancas||[],cfg:regras||[],leis:leis||[...LEIS.values()].map(l=>({id:l.id,nome_curto:l.curto,nome_longo:l.longo})),
+      ligs:ligs||null,ligsMapa:ligs?null:[...leisDaQ]});
     answers=new Map(ans.map(a=>[a.question_id,{resposta:a.resposta,correta:a.correta,at:a.answered_at}]));
     marks=new Set(mk.map(m=>m.question_id));
     reviews=new Map(rv.map(r=>[r.question_id,{ease:r.ease,intervalo:r.intervalo,reps:r.reps,lapses:r.lapses,due:r.due}]));
@@ -1092,6 +1223,24 @@ async function loadAll(){
   }
 }
 function aplicaMeta(rows){Q=rows.map(norm);qById=new Map(Q.map(q=>[q.id,q]))}
+/** Legislação: catálogo (`LEIS`, id → nomes) e ligações por questão
+ *  (`leisDaQ`, id da questão → [[id da lei, citada?]]). Como em aplicaBancas,
+ *  carga que falhou (null) NÃO apaga o que já está em memória. */
+let LEIS=new Map(), leisDaQ=new Map();
+function aplicaLeis(leis,ligs){
+  if(leis&&leis.length)LEIS=new Map(leis.map(l=>[l.id,{id:l.id,curto:l.nome_curto||l.id,longo:l.nome_longo||""}]));
+  if(ligs){
+    const m=new Map();
+    ligs.forEach(r=>{(m.get(r.question_id)||m.set(r.question_id,[]).get(r.question_id)).push([r.legislacao_id,r.relacao==="citada"])});
+    leisDaQ=m;
+  }
+}
+/** A questão usa alguma destas leis? Com `soCitadas`, só vale a ligação em que
+ *  a prova escreve o nome da lei (as deduzidas pela matéria não foram revistas). */
+function temLei(q,ids,soCitadas){
+  const l=leisDaQ.get(q.id);if(!l)return false;
+  return l.some(([id,cit])=>(cit||!soCitadas)&&ids.includes(id));
+}
 /** Catálogo de bancas → índice por sigla. Lista vazia NÃO apaga o que já está
  *  em memória: a carga é opcional (pode falhar por rede) e trocar um catálogo
  *  bom por nada faria a referência regredir sozinha no meio da sessão. */
@@ -1206,7 +1355,8 @@ function textoIntervalo(n){
 function norm(q){return{id:q.id,exame:String(q.exame),numero:q.numero,ano:q.ano,
   banca:q.banca||"FGV",caderno:q.caderno||"",fase:Number(q.fase)||1,
   prova:q.prova||"Exame de Ordem Unificado",data_prova:q.data_prova||"",
-  anulada:!!q.anulada,disciplina:q.disciplina||"",tema:q.tema||""}}
+  anulada:!!q.anulada,disciplina:q.disciplina||"",tema:q.tema||"",
+  arquivo:q.arquivo||"",pagina:Number(q.pagina_ini)||null}}
 const temConteudo=q=>q&&q.enunciado!==undefined;
 
 /** Metadados: sempre revalidados na rede (~9 KB), então novas questões e
@@ -1219,7 +1369,7 @@ async function loadMeta(){
   // Lê-se da view `questoes`: a tabela `questions` guarda só o que é da questão,
   // e o que é da prova (banca, ano, caderno, data) mora em `provas`.
   return fetchAll("/rest/v1/questoes?select=id,banca,exame,numero,ano,fase,prova,data_prova,caderno,"+
-    "disciplina,tema,anulada&order=exame.asc,numero.asc,id.asc");
+    "disciplina,tema,anulada,arquivo,pagina_ini&order=exame.asc,numero.asc,id.asc");
 }
 
 /** Garante o conteúdo destes ids em memória: cache primeiro, rede só para o que falta. */
@@ -1321,6 +1471,13 @@ const ICONES={
                          ["M12.354 1.646a.5.5 0 0 1 0 .708L6.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0",1]],
   "chevron-double-right":[["M3.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L9.293 8 3.646 2.354a.5.5 0 0 1 0-.708",1],
                           ["M7.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L13.293 8 7.646 2.354a.5.5 0 0 1 0-.708",1]],
+  "file-earmark-pdf":[["M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"],
+                      ["M4.603 14.087a.8.8 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.188-.012.396-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.066.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.7 11.7 0 0 0-1.997.406 11.3 11.3 0 0 1-1.02 1.51c-.292.35-.609.656-.927.787a.8.8 0 0 1-.58.029m1.379-1.901q-.25.115-.459.238c-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361q.016.032.026.044l.035-.012c.137-.056.355-.235.635-.572a8 8 0 0 0 .45-.606m1.64-1.33a13 13 0 0 1 1.01-.193 12 12 0 0 1-.51-.858 21 21 0 0 1-.5 1.05zm2.446.45q.226.245.435.41c.24.19.407.253.498.256a.1.1 0 0 0 .07-.015.3.3 0 0 0 .094-.125.44.44 0 0 0 .059-.2.1.1 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a4 4 0 0 0-.612-.053zM8.078 7.8a7 7 0 0 0 .2-.828q.046-.282.038-.465a.6.6 0 0 0-.032-.198.5.5 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822q.036.167.09.346z"]],
+  "type-strikethrough":[["M6.333 5.686c0 .31.083.581.27.814H5.166a2.8 2.8 0 0 1-.099-.76c0-1.627 1.436-2.768 3.48-2.768 1.969 0 3.39 1.175 3.445 2.85h-1.23c-.11-1.08-.964-1.743-2.25-1.743-1.23 0-2.18.602-2.18 1.607zm2.194 7.478c-2.153 0-3.589-1.107-3.705-2.81h1.23c.144 1.06 1.129 1.703 2.544 1.703 1.34 0 2.31-.705 2.31-1.675 0-.827-.547-1.374-1.914-1.675L8.046 8.5H1v-1h14v1h-3.504c.468.437.675.994.675 1.697 0 1.826-1.436 2.967-3.644 2.967"]],
+  "search":[["M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"]],
+  "box-arrow-up-right":[["M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5",1],["M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z",1]],
+  "tag":[["M6 4.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0"],["M2 1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 1 6.586V2a1 1 0 0 1 1-1m0 5.586 7 7L13.586 9l-7-7H2z"]],
+  "chevron-down":[["M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708",1]],
   "check-lg":[["M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"]],
   "dash-lg":[["M2 8a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11A.5.5 0 0 1 2 8",1]],
   "pencil":[["M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"]],
@@ -2229,6 +2386,7 @@ function kbdList(){
   const kl=el("div","kbdlist");
   [[["A","D"],"Escolher alternativa","–"],
    [["1","4"],"Escolher alternativa (igual a A–D)","–"],
+   [["Shift","A–D"],"Riscar ou desfazer o risco da alternativa daquela letra (também Shift + 1–4)","+"],
    [["Enter"],"Responder · avançar"],
    [["←","→"],"Questão anterior · próxima"],
    [["M"],"Marcar a questão para revisar (a estrela, na barra da questão)"],
@@ -2363,7 +2521,7 @@ function render(){
   if(!authed()){bar.hidden=true;main.append(viewLogin());return}
   bar.hidden=false;
   if(!ready){main.append(viewLoading());return}
-  main.append(view==="estudar"?viewEstudar():view==="roteiro"?viewRoteiro():view==="mapa"?viewMapa():viewAjustes());
+  main.append(view==="estudar"?viewEstudar():view==="roteiro"?viewRoteiro():view==="revisao"?viewRevisao():view==="mapa"?viewMapa():viewAjustes());
   if(fid){
     const alvo=main.querySelector('[data-fid="'+fid+'"]');
     if(alvo&&!alvo.disabled){try{alvo.focus({preventScroll:true})}catch(e){}}
@@ -2628,6 +2786,7 @@ function passaFiltro(q,f,ig){
   if(!ig.exames&&f.exames.length&&!f.exames.includes(q.exame))return false;
   if(!ig.anos&&f.anos.length&&!f.anos.includes(q.ano))return false;
   if(!ig.status&&f.status.length&&!f.status.includes(statusOf(q)))return false;
+  if(!ig.leis&&f.leis&&f.leis.length&&!temLei(q,f.leis,f.soCitadas))return false;
   return true;
 }
 function matches(q,f){return passaFiltro(q,f,null)}
@@ -2757,6 +2916,229 @@ function bemVindo(){
   x.onclick=()=>{try{localStorage.setItem(LS_BEMVINDO,"1")}catch(e){}render()};
   r.append(g,x);c.append(h,p,r);return c;
 }
+/* ============================================================
+   Etiquetas de legislação (RECURSOS 97, DECISOES §35)
+   Estudar por diploma normativo: "tudo que cai da Lei de Drogas". É um filtro
+   próprio (`filter.leis`), ao lado do caminho Disciplina > Tema, que continua
+   sendo o principal:
+     · leis entre si somam (OU); juntas, restringem o resto do filtro (E);
+     · mexer em Disciplina ou Tema NÃO zera as leis: lei atravessa disciplinas
+       (a CF cai em Constitucional, Tributário, Administrativo), e a contagem
+       de cada etiqueta já mostra o efeito do recorte;
+     · a ligação `necessaria` foi DEDUZIDA da matéria e não foi revista
+       (`conferida = false`). Ela conta por padrão, mas a tela diz isso, e
+       "Só onde a prova cita a lei" (`soCitadas`) a despreza (RECURSOS 93).
+   A contagem de cada lei é a do filtro inteiro, menos as próprias leis: uma
+   passada pelo acervo em memória (< 1 ms), sem rede. Uma questão com duas
+   leis conta nas duas; o total do rodapé (`pool`) não conta ninguém duas vezes.
+   ============================================================ */
+let buscaLei="";
+function zeraLeis(){filter.leis=[];filter.leisOrdem=false}
+const semAcento=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const rotuloLei=id=>(LEIS.get(id)||{curto:id}).curto;
+function contagemLeis(f){
+  const n=new Map();
+  Q.forEach(q=>{
+    const l=leisDaQ.get(q.id);if(!l||!passaFiltro(q,f,{leis:true}))return;
+    l.forEach(([id,cit])=>{if(cit||!f.soCitadas)n.set(id,(n.get(id)||0)+1)});
+  });
+  return n;
+}
+/** Ordem do bloco da esquerda: mais questões primeiro, depois alfabética. */
+const porQtd=n=>(a,b)=>(n.get(b)||0)-(n.get(a)||0)||rotuloLei(a).localeCompare(rotuloLei(b),"pt");
+function marcaLei(k,n){
+  // Seleção herdada (filtro salvo sem a ordem): vale a regra da esquerda para
+  // o que já estava, e a ordem de escolha passa a valer daqui em diante.
+  if(!filter.leisOrdem){filter.leis.sort(porQtd(n));filter.leisOrdem=true}
+  filter.leis.push(k);
+}
+function blocoEtiquetas(){
+  const n=contagemLeis(filter);
+  const sel=filter.leis.slice();
+  if(!filter.leisOrdem)sel.sort(porQtd(n));
+  const fs=el("fieldset","tags-field");fs.style.margin="14px 0 0";
+  const lg=el("legend");lg.append(document.createTextNode("Legislação"),
+    infoTip("Estude por lei ou código: escolha os diplomas que quer focar. Várias leis somam questões entre si e restringem o resto do filtro. Cada questão traz a lei que resolve, não o artigo."));
+  fs.append(lg);
+  const wrap=el("div","tags-wrap");
+
+  // ---- esquerda: disponíveis, com busca
+  const esq=el("div","tags-disp");
+  const bl=el("label","sr-only","Buscar lei, código ou número");bl.htmlFor="busca-lei";
+  const bi=el("input");bi.type="search";bi.id="busca-lei";bi.dataset.fid="busca-lei";bi.autocomplete="off";
+  bi.placeholder="Buscar lei, código ou número…";bi.value=buscaLei;
+  const lista=el("div","tags-lista");lista.setAttribute("role","group");lista.setAttribute("aria-label","Leis disponíveis");
+  const nota=el("p","hint tags-nota");nota.setAttribute("aria-live","polite");
+  // "13105" acha "Lei nº 13.105/2015": compara também sem pontos
+  const chave=t=>{const a=semAcento(t);return a+" "+a.replace(/\./g,"")};
+  const pinta=()=>{
+    lista.innerHTML="";
+    const termo=semAcento(buscaLei.trim());
+    const disp=[...n.keys()].filter(k=>n.get(k)>0&&!filter.leis.includes(k));
+    let mostra=disp;
+    if(termo){
+      // prioridade: o nome curto começa com o termo > alguma palavra dele
+      // começa > contém > o nome longo (ato, número, ano) contém
+      const nivel=k=>{const l=LEIS.get(k)||{curto:k,longo:""}, c=chave(l.curto), lo=chave(l.longo);
+        return c.startsWith(termo)?0:(" "+c).includes(" "+termo)?1:c.includes(termo)?2:lo.includes(termo)?3:9};
+      mostra=disp.filter(k=>nivel(k)<9).sort((a,b)=>nivel(a)-nivel(b)||porQtd(n)(a,b));
+    }else mostra=disp.sort(porQtd(n));
+    mostra.forEach(k=>{
+      const l=LEIS.get(k)||{curto:k,longo:""};
+      const b=el("button","chip tagchip");b.type="button";b.dataset.fid="lei-"+k;
+      b.append(document.createTextNode(l.curto+" "),el("span","chip-n",String(n.get(k))));
+      if(l.longo)b.title=l.longo;
+      b.setAttribute("aria-label","Adicionar "+(l.longo||l.curto)+", "+plural(n.get(k),"questão","questões"));
+      b.onclick=()=>{marcaLei(k,n);render();announce(l.curto+" adicionada aos filtros")};
+      lista.append(b);
+    });
+    // só conta lei que tem questão no acervo: o catálogo traz leis ainda sem
+    // ligação, e dizê-las "ocultas neste recorte" seria falso
+    const ligadas=new Set();leisDaQ.forEach(l=>l.forEach(([id])=>ligadas.add(id)));
+    const ocultos=[...ligadas].filter(k=>LEIS.has(k)&&!(n.get(k)>0)&&!filter.leis.includes(k)).length;
+    nota.textContent=(termo&&!mostra.length?"Nenhuma lei com “"+buscaLei.trim()+"” neste recorte. ":"")+
+      (ocultos?plural(ocultos,"lei sem questões neste recorte está oculta.","leis sem questões neste recorte estão ocultas."):"");
+  };
+  // a busca repinta SÓ a lista: um render() inteiro tiraria o cursor do campo
+  bi.oninput=()=>{buscaLei=bi.value;pinta()};
+  const bc=el("div","busca-campo");bc.append(icone("search"),bi);
+  esq.append(bl,bc,lista,nota);pinta();
+
+  // ---- direita: as escolhidas
+  const dir=el("div","tags-ativas");
+  const cab=el("div","tags-cab");
+  cab.append(el("span","tags-tit","Filtros ativos ("+sel.length+")"));
+  dir.append(cab);
+  if(!sel.length){
+    dir.append(el("p","hint tags-vazio","Nenhum filtro aplicado. Por padrão, todas as leis estão contempladas. Selecione tags ao lado para restringir os resultados."));
+  }else{
+    const box=el("div","tags-sel");box.setAttribute("role","group");box.setAttribute("aria-label","Leis selecionadas");
+    sel.forEach(k=>{
+      const l=LEIS.get(k)||{curto:k,longo:""};
+      const b=el("button","chip tagchip on");b.type="button";b.dataset.fid="lei-"+k;
+      b.append(document.createTextNode(l.curto+" "),el("span","chip-n",String(n.get(k)||0)),icone("x",{cls:"tag-x"}));
+      if(l.longo)b.title=l.longo;
+      b.setAttribute("aria-label","Remover "+(l.longo||l.curto)+", "+plural(n.get(k)||0,"questão","questões"));
+      b.onclick=()=>{toggle(filter.leis,k);render();announce(l.curto+" removida dos filtros")};
+      box.append(b);
+    });
+    dir.append(box);
+  }
+  // origem da ligação: dita na tela, nunca escondida (RECURSOS 93)
+  const orig=el("label","tags-orig");
+  const cb=el("input");cb.type="checkbox";cb.checked=!!filter.soCitadas;cb.dataset.fid="so-citadas";
+  cb.onchange=()=>{filter.soCitadas=cb.checked;render();
+    announce(cb.checked?"Só questões em que a prova cita a lei":"Incluídas as questões em que a lei foi deduzida pela matéria")};
+  orig.append(cb,document.createTextNode(" Só onde a prova cita a lei"));
+  dir.append(orig);
+  if(!filter.soCitadas)dir.append(el("p","hint tags-aviso","Inclui questões em que a lei foi deduzida pela matéria, sem revisão. Marque acima para ficar só com as que citam a lei."));
+  const pe=el("div","tags-pe");
+  const tot=sel.length?pool(filter).length:null;
+  pe.append(el("span","tags-total",sel.length?plural(tot,"questão","questões")+" no resultado":"Todas as leis"));
+  const lp=el("button","linkbtn","Limpar etiquetas");lp.type="button";lp.disabled=!sel.length;
+  lp.onclick=()=>{zeraLeis();render();announce("Etiquetas limpas")};
+  pe.append(lp);dir.append(pe);
+  wrap.append(esq,dir);fs.append(wrap);
+  return fs;
+}
+/** Roteiro valendo hoje: criado, e com a data de hoje dentro do plano. */
+const roteiroEmCurso=()=>!!roteiro&&roteiro.ate>=hojeISO();
+/** Revisão espaçada: cartão explicativo + entrada para a sessão das vencidas.
+ *  Serve a tela inicial (quando não há roteiro em curso) e a aba Revisão. */
+function cartaoRevisao(secundario){
+  const nRev=paraRevisar().length;
+  const rev=el("div","card pad");rev.style.cssText="margin-bottom:16px;background:var(--roxo-soft);border-color:var(--roxo-line)";
+  const rh=el("div");rh.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
+  const rt=el("div");
+  const h3=el("h2",null,nRev?"Revisão de hoje: "+plural(nRev,"questão","questões"):"Revisão em dia");
+  h3.style.cssText="font-family:Fraunces,serif;font-size:17px;font-weight:600;margin:0 0 4px;color:var(--roxo)";
+  const p1=el("p",null,nRev
+    ? "Estas questões voltaram no intervalo certo para firmar na memória."
+    : (reviews.size
+        ? "Nada vencido hoje — você está em dia. Cada questão que responder entra na fila e volta no tempo certo."
+        : "Responda algumas questões e elas passam a voltar sozinhas aqui, no intervalo certo."));
+  p1.style.cssText="margin:0;font-size:13.5px;color:var(--roxo)";
+  rt.append(h3,p1);
+  const rb=el("div");rb.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+  // O botão fica SEMPRE na tela: apagado quando não há o que revisar, aceso
+  // quando há. Antes ele simplesmente não existia nos dias vazios, e quem nunca
+  // tinha visto o cartão com pendência não fazia ideia de que existia uma
+  // sessão de revisão — o controle ensinava a si mesmo só para quem já sabia.
+  // `secundario`: o roteiro de hoje já é a ação principal da tela, e duas
+  // ações primárias lado a lado não dizem por onde começar
+  const goRev=el("button","btn"+(secundario?"":" primary"),nRev?"Revisar agora ("+nRev+")":"Revisar agora");
+  goRev.type="button";goRev.disabled=!nRev;
+  goRev.title=nRev?"Começa a sessão com as questões vencidas de hoje"
+                  :"Fica disponível assim que alguma questão vencer";
+  if(nRev)goRev.onclick=()=>revisarVencidas();
+  rb.append(goRev);
+  const cm=el("button","btn","Como funciona?");cm.type="button";cm.onclick=()=>abrirAjuda("revisao");rb.append(cm);
+  rh.append(rt,rb);rev.append(rh);
+  if(nRev||reviews.size){
+    const prox=proximasRevisoes();
+    if(prox)rev.append(Object.assign(el("p","hint",prox),{style:"margin-top:12px;color:var(--roxo);opacity:.85"}));
+  }
+  return rev;
+}
+/** Começa a sessão com as vencidas de hoje (todas, ou só as de uma disciplina).
+ *  Passa pela aba Estudar: é lá que a sessão desenha, venha o clique de onde vier. */
+function revisarVencidas(disc){
+  filter=blankFilter();filter.soRevisao=true;if(disc)filter.disciplinas=[disc];
+  setup.ordem="aleatoria";setup.modo="estudo";setup.tamanho=null;
+  view="estudar";mode="montar";selectTab("estudar");start();
+}
+/** Aba Revisão: o cartão das vencidas, as vencidas por disciplina e a semana
+ *  que vem. Com roteiro em curso, o plano de hoje aparece primeiro — ele traz
+ *  a revisão do dia já escolhida e com teto (escolheRevisao), e é por ali que
+ *  se começa; revisar TUDO é a opção de quem quer ir além. */
+function viewRevisao(){
+  const w=el("div");
+  const h=hojeISO(), venc=paraRevisar();
+  let passoRev=null;
+  if(roteiroEmCurso()){
+    const d=roteiro.dias.find(x=>x.data===h);
+    passoRev=d?passosDoDia(d).find(p=>/^Revisão/.test(p.titulo)&&!p.ok):null;
+    if(passoRev){
+      const c=el("div","count-box");c.style.cssText="margin-bottom:16px";
+      const t=el("div");
+      t.append(el("b",null,"O roteiro de hoje já separou a sua revisão: "+plural(passoRev.total,"questão","questões")+". "),
+        document.createTextNode("Ela vem primeiro, com as que mais pesam na prova. As demais vencidas continuam aqui."));
+      const b=el("button","btn primary","Ir para o roteiro de hoje");b.type="button";b.onclick=()=>selectTab("estudar");
+      c.append(t,b);w.append(c);
+    }
+  }
+  w.append(cartaoRevisao(!!passoRev));
+  if(venc.length){
+    const por=new Map();venc.forEach(q=>{const k=q.disciplina||"Sem disciplina";por.set(k,(por.get(k)||0)+1)});
+    w.append(el("h2","section-title","Vencidas por disciplina"));
+    w.append(el("p","section-note","Para revisar uma matéria de cada vez."));
+    const card=el("div","card");card.style.padding="4px 18px";
+    [...por.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([disc,n])=>{
+      const row=el("div","rev-linha");
+      row.append(el("span","nome",disc),el("span","n",plural(n,"questão","questões")));
+      const b=el("button","btn","Revisar");b.type="button";b.setAttribute("aria-label","Revisar "+plural(n,"questão","questões")+" de "+disc);
+      if(disc!=="Sem disciplina")b.onclick=()=>revisarVencidas(disc); else b.disabled=true;
+      row.append(b);card.append(row);
+    });
+    w.append(card);
+  }
+  // A semana que vem: quantas voltam em cada dia. É o "quanto vai pesar
+  // amanhã", que o número de hoje sozinho não diz.
+  if(reviews.size){
+    const dias=[];for(let i=1;i<=7;i++)dias.push(somaDias(h,i));
+    const cont=new Map(dias.map(d=>[d,0]));
+    reviews.forEach((r,id)=>{const q=qById.get(id);if(q&&!q.anulada&&cont.has(r.due))cont.set(r.due,cont.get(r.due)+1)});
+    w.append(el("h2","section-title","Próximos 7 dias"));
+    w.append(el("p","section-note","Quantas questões voltam em cada dia, se nada mudar."));
+    const card=el("div","card pad");
+    const ul=el("ul","rev-semana");
+    dias.forEach(d=>{const li=el("li");const n=cont.get(d);
+      li.append(el("span","d",diaCurto(d)),el("span","n"+(n?"":" zero"),String(n)));
+      li.setAttribute("aria-label",diaCurto(d)+": "+plural(n,"questão","questões"));ul.append(li)});
+    card.append(ul);w.append(card);
+  }
+  return w;
+}
 function viewMontar(){
   const w=el("div");
   const list=pool(filter);
@@ -2788,7 +3170,6 @@ function viewMontar(){
     setup.ordem="prova";start()});
   addP("x-lg","Só minhas erradas",()=>{filter=blankFilter();filter.status=["errei"];setup.ordem="aleatoria";start()});
   addP("star-fill","Revisar marcadas",()=>{filter=blankFilter();filter.soMarcadas=true;start()});
-  const nRev=paraRevisar().length;
   addP("stopwatch","Simulado de prova completa",pickSimulado);
   pres.setAttribute("role","group");pres.setAttribute("aria-label","Começar em um clique");
   w.append(pres);
@@ -2798,39 +3179,11 @@ function viewMontar(){
     {style:"margin:-10px 0 16px"}));
   const dcs=faixaDicaSecundaria();if(dcs)w.append(dcs);   // dica sutil, no máximo 1 por sessão
 
-  // Revisão espaçada: cartão explicativo + entrada para a sessão do dia
-  const rev=el("div","card pad");rev.style.cssText="margin-bottom:16px;background:var(--roxo-soft);border-color:var(--roxo-line)";
-  const rh=el("div");rh.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
-  const rt=el("div");
-  const h3=el("h2",null,nRev?"Revisão de hoje: "+plural(nRev,"questão","questões"):"Revisão em dia");
-  h3.style.cssText="font-family:Fraunces,serif;font-size:17px;font-weight:600;margin:0 0 4px;color:var(--roxo)";
-  const p1=el("p",null,nRev
-    ? "Estas questões voltaram no intervalo certo para firmar na memória."
-    : (reviews.size
-        ? "Nada vencido hoje — você está em dia. Cada questão que responder entra na fila e volta no tempo certo."
-        : "Responda algumas questões e elas passam a voltar sozinhas aqui, no intervalo certo."));
-  p1.style.cssText="margin:0;font-size:13.5px;color:var(--roxo)";
-  rt.append(h3,p1);
-  const rb=el("div");rb.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
-  // O botão fica SEMPRE na tela: apagado quando não há o que revisar, aceso
-  // quando há. Antes ele simplesmente não existia nos dias vazios, e quem nunca
-  // tinha visto o cartão com pendência não fazia ideia de que existia uma
-  // sessão de revisão — o controle ensinava a si mesmo só para quem já sabia.
-  const goRev=el("button","btn primary",nRev?"Revisar agora ("+nRev+")":"Revisar agora");
-  goRev.type="button";goRev.disabled=!nRev;
-  goRev.title=nRev?"Começa a sessão com as questões vencidas de hoje"
-                  :"Fica disponível assim que alguma questão vencer";
-  if(nRev)goRev.onclick=()=>{filter=blankFilter();filter.soRevisao=true;setup.ordem="aleatoria";setup.tamanho=null;start()};
-  rb.append(goRev);
-  const cm=el("button","btn","Como funciona?");cm.type="button";cm.onclick=()=>abrirAjuda("revisao");rb.append(cm);
-  rh.append(rt,rb);rev.append(rh);
-  if(nRev||reviews.size){
-    const prox=proximasRevisoes();
-    if(prox)rev.append(Object.assign(el("p","hint",prox),{style:"margin-top:12px;color:var(--roxo);opacity:.85"}));
-  }
-  // com roteiro, a revisão é o passo 1 do cartão "Hoje": dois convites para a
-  // mesma coisa, com números diferentes, só confundiriam
-  if(!roteiro||roteiro.ate<hojeISO())w.append(rev);
+  // Tela inicial: com roteiro em curso, o chamado é UM só — o cartão "Hoje",
+  // que já traz a revisão do dia como passo 1, com o teto do plano. Um segundo
+  // convite para as mesmas vencidas, com outro número, competiria com ele
+  // (RECURSOS 94). A revisão completa continua a um toque, na aba Revisão.
+  if(!roteiroEmCurso())w.append(cartaoRevisao());
 
   const card=el("div","card pad");
   if(filter.cadernoId){
@@ -2864,6 +3217,8 @@ function viewMontar(){
     filter.temas.forEach(v=>tag(v,()=>toggle(filter.temas,v)));
     filter.exames.forEach(v=>tag(romano(v)+" Exame",()=>toggle(filter.exames,v)));
     filter.anos.forEach(v=>tag(String(v),()=>toggle(filter.anos,v)));
+    filter.leis.forEach(v=>tag(rotuloLei(v),()=>toggle(filter.leis,v),"tag"));
+    if(filter.leis.length&&filter.soCitadas)tag("Só onde a prova cita a lei",()=>filter.soCitadas=false);
     if(filter.soMarcadas)tag("Marcadas",()=>filter.soMarcadas=false,"star-fill");
     if(filter.soRevisao)tag("Vencidas para revisão",()=>filter.soRevisao=false);
     if(filter.incluirAnuladas)tag("Com anuladas",()=>filter.incluirAnuladas=false);
@@ -2896,11 +3251,19 @@ function viewMontar(){
   // e empurravam o contador e o botão de iniciar para fora da tela no celular.
   // Recolhido não é escondido — a sanfona anuncia quantos estão ligados e abre
   // sozinha se houver algum.
-  const nMais=filter.exames.length+filter.anos.length+
+  // Só o clique no título abre ou fecha. Cada filtro redesenha a tela, e
+  // recalcular o estado pelo número de ativos fechava a sanfona debaixo da
+  // pessoa ao desmarcar o último chip, ou ao mexer em Situação ou Disciplina
+  // com ela aberta e vazia. `refinoAberto` guarda a escolha; null = ainda não
+  // escolheu, e aí vale a regra de abrir se houver algo ativo.
+  const nMais=filter.exames.length+filter.anos.length+filter.leis.length+
     (filter.soMarcadas?1:0)+(filter.soRevisao?1:0)+(filter.incluirAnuladas?1:0);
   const det=el("details","acc");det.style.margin="4px 0 14px";
-  if(nMais)det.open=true;
-  det.append(el("summary",null,"Exame, ano e outros refinamentos"+(nMais?" · "+nMais+" ativo"+(nMais>1?"s":""):"")));
+  det.open=refinoAberto===null?nMais>0:refinoAberto;
+  const sumRef=el("summary",null,"Exame, ano e outros refinamentos"+(nMais?" · "+nMais+" ativo"+(nMais>1?"s":""):""));
+  // o click chega antes da troca nativa: det.open ainda é o estado anterior
+  sumRef.onclick=()=>{refinoAberto=!det.open;};
+  det.append(sumRef);
   const db=el("div","body");
   const exames=[...new Set(Q.map(q=>q.exame))].sort((a,b)=>a-b);
   db.append(chipSet("Exame",exames.map(e=>[e,romano(e)]),filter.exames,v=>toggle(filter.exames,v)));
@@ -2912,6 +3275,7 @@ function viewMontar(){
   cw.append(toggleChip("Só vencidas para revisão",filter.soRevisao,()=>{filter.soRevisao=!filter.soRevisao},"arrow-repeat"));
   cw.append(toggleChip("Incluir anuladas",filter.incluirAnuladas,()=>{filter.incluirAnuladas=!filter.incluirAnuladas}));
   fs.append(cw);db.append(fs);
+  if(LEIS.size)db.append(blocoEtiquetas());
   det.append(db);form.append(det);
   card.append(form);
 
@@ -3130,7 +3494,20 @@ function infoTip(texto,opts){
   btn.setAttribute("aria-describedby",id);
   let fixo=false, foraLig=false;
   const podeHover=()=>!!(window.matchMedia&&matchMedia("(hover:hover)").matches);
-  const mostra=()=>{pop.hidden=false;btn.setAttribute("aria-expanded","true")};
+  // A dica nasce centrada no "i". Perto da borda de uma caixa que recorta o
+  // conteúdo (a sanfona de refinamentos tem overflow:hidden) ela era cortada:
+  // desloca-se o balão para dentro, e a seta continua apontando para o "i".
+  const ajusta=()=>{
+    pop.style.setProperty("--dx","0px");
+    let L=8, R=window.innerWidth-8;
+    for(let p=wrap.parentElement;p&&p!==document.body;p=p.parentElement){
+      if(getComputedStyle(p).overflowX!=="visible"){const b=p.getBoundingClientRect();L=Math.max(L,b.left+6);R=Math.min(R,b.right-6)}
+    }
+    const r=pop.getBoundingClientRect();
+    const dx=r.left<L?L-r.left:r.right>R?R-r.right:0;
+    if(dx)pop.style.setProperty("--dx",Math.round(dx)+"px");
+  };
+  const mostra=()=>{pop.hidden=false;btn.setAttribute("aria-expanded","true");ajusta()};
   const esconde=()=>{pop.hidden=true;btn.setAttribute("aria-expanded","false")};
   const fora=ev=>{if(!wrap.contains(ev.target)){fixo=false;esconde();
     document.removeEventListener("click",fora,true);foraLig=false}};
@@ -3166,7 +3543,7 @@ async function saveFilter(){
 function filtroVazio(f){
   return !f.cadernoId&&!f.soMarcadas&&!f.soRevisao&&!f.incluirAnuladas
     &&!f.status.length&&!f.disciplinas.length&&!f.temas.length
-    &&!f.exames.length&&!f.anos.length;
+    &&!f.exames.length&&!f.anos.length&&!(f.leis&&f.leis.length);
 }
 /** Clona a definição salva antes de virar o `filter` ativo. Sem o clone, os
  *  arrays do filtro ativo seriam os MESMOS objetos guardados em `filtros[]`, e
@@ -3353,7 +3730,7 @@ function leSessaoSalva(){
     const viva=new Set(ids);
     // as respostas órfãs iriam junto: sem a questão, não há onde mostrá-las, e
     // ficariam contando no "N resp." do simulado para sempre
-    ["respostas","revAntes","notaRev"].forEach(k=>{
+    ["respostas","revAntes","notaRev","riscos"].forEach(k=>{
       if(!r[k]||typeof r[k]!=="object")return;
       Object.keys(r[k]).forEach(q=>{if(!viva.has(q))delete r[k][q]});
     });
@@ -3512,19 +3889,39 @@ function viewRun(){
   // O data-fid usa a original de propósito: é a chave estável entre renders.
   ordemAlts(q).forEach((k,idx)=>{
     const rot=LETRAS[idx];
-    const b=el("button","alt");b.type="button";b.dataset.fid="alt-"+gLetra(k);
-    b.append(el("span","key",rot),el("span",null,q.alternativas[k]));
+    // Riscada (RECURSOS 96): marca de leitura, só desta sessão. A correta
+    // nunca aparece riscada depois de revelada — o risco ali desmentiria o
+    // gabarito que a tela acabou de mostrar.
+    const risc=estaRiscada(q,k)&&!(revealed&&k===q.gabarito);
+    const linha=el("div","alt-linha");
+    const b=el("button","alt"+(risc?" riscada":""));b.type="button";b.dataset.fid="alt-"+gLetra(k);
+    b.append(el("span","key",rot),el("span","tx",q.alternativas[k]));
     if(revealed){
       b.classList.add("locked");b.disabled=true;
       if(k===q.gabarito){b.classList.add("correct");b.setAttribute("aria-label","Alternativa "+rot+", correta: "+q.alternativas[k])}
       else if(k===sel){b.classList.add("wrong");b.setAttribute("aria-label","Alternativa "+rot+", sua resposta, incorreta: "+q.alternativas[k])}
+      else if(risc)b.setAttribute("aria-label","Alternativa "+rot+", riscada: "+q.alternativas[k]);
+      linha.append(b);
     }else{
       b.setAttribute("aria-pressed",chosen===k?"true":"false");
-      b.onclick=()=>{chosen=k;if(isSim){run.respostas[q.id]=k;saveRun()}render()};
+      if(risc)b.setAttribute("aria-label","Alternativa "+rot+", riscada: "+q.alternativas[k]);
+      b.onclick=()=>{
+        if(linha.dataset.arrastou){delete linha.dataset.arrastou;return}   // foi gesto, não toque
+        escolheAlt(q,k);render();
+      };
+      const x=el("button","risca");x.type="button";x.dataset.fid="risca-"+gLetra(k);
+      x.append(icone("type-strikethrough"));
+      x.setAttribute("aria-label",(risc?"Desfazer o risco da alternativa ":"Riscar a alternativa ")+rot);
+      x.setAttribute("aria-pressed",risc?"true":"false");
+      x.title=(risc?"Desfazer o risco":"Riscar esta alternativa")+" (Shift+"+rot+")";
+      x.onclick=()=>alternaRisco(q,k,rot);
+      linha.append(b,x);
+      gestoRiscar(linha,()=>alternaRisco(q,k,rot));
     }
-    alts.append(b);
+    alts.append(linha);
   });
   card.append(alts);
+  if(!revealed)ensinaGesto(alts);
 
   if(revealed){
     card.append(verdictBox(q,sel));
@@ -3533,77 +3930,155 @@ function viewRun(){
     const stb=statsBox(q,sel);if(stb)card.append(stb);
   }
 
-  /* ---- Menu de ações da questão -----------------------------------------
-     Quatro controles ficam SEMPRE na tela — paginador, avançar, "+ Caderno" e
-     "Concluir" —, e um quinto muda com o estado da questão:
-        não respondida        → "Responder"
-        respondida            → "Buscar explicação da questão"
-        só o geral na tela    → "Ver por que a X está incorreta"
-        tudo já na tela       → (nenhum)
-     Antes, "← Anterior", "+ Caderno" e "Concluir" só existiam depois de
-     responder, e a barra trocava de forma a cada passo: a pessoa reaprendia o
-     lugar de tudo três vezes por questão. O que muda agora é UM botão. */
-  const actbar=el("div","actbar");
-  const act=el("div","actions");
+  /* ---- Menu de ações da questão (RECURSOS 14/15/85) ----------------------
+     Cinco peças, montadas em linhas por montaAcoes()/arranjaAcoes():
+       R  principal — UMA por estado: Responder (não respondida) → Próxima
+          (respondida, ou simulado) → Concluir (respondida e última);
+       P  Pular antes de responder (some na última); depois, a explicação;
+       C  Caderno · N  paginador « q/T » · K  Concluir (some quando R já é ele).
+     O arranjo (uma linha, duas, duas e meia ou várias) é escolhido por medida;
+     a ORDEM DO DOM é sempre a ordem visual do arranjo em uso, para o Tab andar
+     como o olho anda. O link da prova fica fora do cartão (.pos-card). */
   const ultima=run.i>=list.length-1;
   const podeResponder=!isSim&&!revealed;
-
+  const it={};
   if(podeResponder){
     const r=el("button","btn primary","Responder");r.type="button";r.dataset.fid="responder";
     r.disabled=!chosen;
     r.title=chosen?"":"Escolha uma alternativa primeiro.";
     r.onclick=()=>answerNow(q);
-    act.append(r);
-  }else if(!isSim){
+    it.R=r;
+    // Pular: some na última questão — ali o Concluir já está no rodapé
+    if(!ultima){
+      const pu=el("button","btn");pu.type="button";pu.dataset.fid="prox";
+      comIcone(pu,"arrow-right","Pular",{depois:true});
+      pu.onclick=()=>goTo(run.i+2);
+      it.P=pu;
+    }
+  }else{
+    // respondida (ou simulado): o lugar principal é avançar; na última, concluir
+    const av=el("button","btn primary");av.type="button";av.dataset.fid="prox";
+    if(ultima){
+      av.textContent="Concluir";av.title="Encerra a sessão e abre o resultado";
+      av.onclick=()=>concluiSessao(list);
+    }else{
+      comIcone(av,"arrow-right","Próxima",{depois:true});
+      av.onclick=()=>goTo(run.i+2);
+    }
+    it.R=av;
+  }
+  if(!isSim&&revealed){
     const pk=explan.get(q.id)||{};
     // Sem gabarito não existe "alternativa incorreta" para analisar — e a Edge
-    // Function recusa esse pedido, devolvendo só o geral. Oferecer o botão de
-    // alternativa aqui criava um botão que não fazia nada ao ser clicado.
-    // Quem ACERTOU também só tem o comentário geral: nada de ação por
-    // alternativa nesse caso.
+    // Function recusa esse pedido, devolvendo só o geral. Quem ACERTOU também
+    // só tem o comentário geral.
     const errou=!!q.gabarito&&sel!==q.gabarito;
     const falta=!pk.geral||(errou&&!pk[sel]);
     if(falta){
       const g=el("button","btn");g.type="button";g.dataset.fid="explicar";
-      // O botão trava enquanto QUALQUER busca está em voo (uma geração por vez
-      // — a cota é por conta, e duas em paralelo só disputariam a mesma fila),
-      // mas o rótulo "Buscando" é só na questão que de fato está esperando.
+      // trava enquanto QUALQUER busca está em voo (uma geração por vez), mas o
+      // rótulo "Buscando" é só na questão que de fato está esperando
       if(busyIA&&busyIAQid===q.id){
         g.innerHTML='<span class="spinner"></span> Buscando explicação';
       }else{
-        // No BOTÃO a letra fica (e é a exibida): ele aponta para uma
-        // alternativa que está ali na tela, e a letra é o jeito mais curto de
-        // dizer qual. No título do cartão ela sai — ver TIT_ALT.
+        // No BOTÃO a letra fica (e é a exibida). No título do cartão ela sai — ver TIT_ALT.
         g.textContent=pk.geral&&errou?"Ver por que a "+letraExibida(q,sel)+" está incorreta":"Buscar explicação da questão";
       }
-      g.disabled=!!busyIA;g.onclick=()=>explainNow(q,errou?sel:null);act.append(g);
+      g.disabled=!!busyIA;g.onclick=()=>explainNow(q,errou?sel:null);
+      it.P=g;   // depois de responder, o lugar do Pular é o da explicação
     }
   }
   const cd=el("button","btn");cd.type="button";comIcone(cd,"journal-plus","Caderno");
   cd.title="Guardar esta questão em um caderno seu";
-  cd.onclick=()=>addToCaderno(q.id);act.append(cd);
-  // "Pular" e "Próximo" são o mesmo passo com nomes honestos: pular é avançar
-  // sem responder. Na última questão não há para onde ir — o botão apaga, e a
-  // ação primária passa a ser "Concluir".
-  const n=el("button","btn"+(!podeResponder&&!ultima?" primary":""));
-  comIcone(n,"arrow-right",podeResponder?"Pular":"Próximo",{depois:true});
-  n.type="button";n.dataset.fid="prox";n.disabled=ultima;
-  n.title=ultima?"Esta é a última questão da sessão.":"";
-  n.onclick=()=>goTo(run.i+2);
-  act.append(n);
-  const cc=el("button","btn"+(!podeResponder&&ultima?" primary":""),"Concluir");
-  cc.type="button";cc.dataset.fid="concluir";
-  cc.title="Encerra a sessão e abre o resultado";
-  cc.onclick=()=>concluiSessao(list);
-  act.append(cc);
-
-  actbar.append(act,pagerBox(list.length));card.append(actbar);
+  cd.onclick=()=>addToCaderno(q.id);
+  it.C=cd;
+  it.N=pagerBox(list.length);
+  // um Concluir só: na última questão respondida ele já é o botão principal
+  if(!(ultima&&!podeResponder)){
+    const cc=el("button","btn","Concluir");
+    cc.type="button";cc.dataset.fid="concluir";
+    cc.title="Encerra a sessão e abre o resultado";
+    cc.onclick=()=>concluiSessao(list);
+    it.K=cc;
+  }
+  const actbar=el("div","actbar");
+  actbar._itens=it;
+  montaAcoes(actbar,it,modoAcoes);   // o último arranjo usado: quase sempre já é o certo
+  card.append(actbar);
   w.append(card);
+  if(roAcoes){roAcoes.disconnect();roAcoes.observe(actbar)}
 
-  const kb=el("p","hint kbdhint");kb.style.textAlign="center";kb.style.marginTop="14px";
-  kb.innerHTML='Atalhos: <span class="kbd">A</span>–<span class="kbd">D</span> ou <span class="kbd">1</span>–<span class="kbd">4</span> escolher · <span class="kbd">Enter</span> responder/avançar · <span class="kbd">←</span> <span class="kbd">→</span> navegar · <span class="kbd">M</span> marcar · <span class="kbd">?</span> ajuda';
-  w.append(kb);
+  // Depois do cartão: o link da prova, no começo da linha dos atalhos
+  const pos=el("div","pos-card");
+  const pdf=linkPdf(q);if(pdf)pos.append(pdf);
+  const kb=el("p","hint kbdhint");
+  kb.innerHTML=(pdf?'<span class="sep" aria-hidden="true">·</span>':'')+'Atalhos: <span class="kbd">A</span>–<span class="kbd">D</span> ou <span class="kbd">1</span>–<span class="kbd">4</span> escolher · <span class="kbd">Shift</span>+<span class="kbd">A</span>–<span class="kbd">D</span> riscar · <span class="kbd">Enter</span> responder/avançar · <span class="kbd">←</span> <span class="kbd">→</span> navegar · <span class="kbd">M</span> marcar · <span class="kbd">?</span> ajuda';
+  pos.append(kb);
+  w.append(pos);
   return w;
+}
+/* ---- Arranjo do rodapé da questão (DECISOES §36) -------------------------
+   Escolhe, por MEDIDA, o primeiro arranjo que cabe com folga: uma linha (m1),
+   duas (m2), duas e meia (m25) ou várias (mm) — os desenhos estão no CSS do
+   .actbar. Mede o tamanho natural de cada peça (classe .medindo) e compara com
+   a largura do rodapé. Um ResizeObserver refaz a conta quando a largura muda
+   (girar o celular, redimensionar a janela); como ele roda antes da pintura,
+   o arranjo errado nunca chega a aparecer. */
+const ESP_ACOES={};
+let modoAcoes="m1";
+const roAcoes=("ResizeObserver" in window)?new ResizeObserver(es=>es.forEach(e=>arranjaAcoes(e.target))):null;
+function montaAcoes(bar,it,modo){
+  // mover um botão de lugar no DOM tira o foco dele: guarda e devolve
+  const foco=bar.contains(document.activeElement)?document.activeElement:null;
+  const linha=(...xs)=>{
+    const r=el("div","act-row");
+    xs.filter(Boolean).forEach(x=>r.append(x===ESP_ACOES?el("span","act-esp"):x));
+    return r;
+  };
+  bar.textContent="";
+  bar.dataset.modo=modo;
+  if(modo==="m1")bar.append(linha(it.R,it.C,it.P,ESP_ACOES,it.N,it.K));
+  else if(modo==="m2")bar.append(linha(it.R),linha(it.P,it.C,ESP_ACOES,it.N,it.K));
+  else if(modo==="m25"){bar.append(linha(it.R),linha(it.P,it.C,ESP_ACOES,it.N));if(it.K)bar.append(linha(ESP_ACOES,it.K))}
+  else if(modo==="mm")bar.append(linha(it.R),linha(it.P,ESP_ACOES,it.N),linha(it.C,ESP_ACOES,it.K));
+  // mmp: nem a 2ª linha do mm cabe (no celular, depois de responder, "Buscar
+  // explicação da questão" + paginador): a explicação ganha a linha inteira
+  // e o resto segue em fila, à esquerda, quebrando só se não couber
+  else bar.append(linha(it.R),linha(it.P),linha(it.C,it.N,it.K));
+  if(foco&&document.activeElement!==foco)foco.focus({preventScroll:true});
+}
+function arranjaAcoes(bar){
+  const it=bar._itens;if(!it||!bar.isConnected)return;
+  const W=bar.clientWidth;
+  if(!W||bar._w===W)return;   // mudou só a altura (efeito do próprio arranjo): nada a fazer
+  bar._w=W;
+  const GAP=8, ESP=16, FOLGA=24;   // FOLGA: margem de segurança pedida
+  bar.classList.add("medindo");
+  const larg=x=>x?x.getBoundingClientRect().width:0;
+  const R=larg(it.R),C=larg(it.C),P=larg(it.P),N=larg(it.N),K=larg(it.K);
+  bar.classList.remove("medindo");
+  const cabe=(...v)=>{const a=v.filter(x=>x>0);return a.reduce((t,x)=>t+x,0)+GAP*a.length+ESP+FOLGA<=W};
+  const modo=cabe(R,C,P,N,K)?"m1":cabe(P,C,N,K)?"m2":cabe(P,C,N)?"m25":(!P||cabe(P,N))?"mm":"mmp";
+  modoAcoes=modo;
+  if(bar.dataset.modo!==modo)montaAcoes(bar,it,modo);
+}
+/** A prova oficial, aberta na página da questão (RECURSOS 95). Os PDFs moram
+ *  no próprio site, na pasta `provas/` ao lado do app.html; o nome do arquivo e
+ *  a página vêm do acervo (`prova_cadernos.arquivo`, `questions.pagina_ini`),
+ *  nunca montados aqui. `#page=` é o jeito padrão de abrir numa página — os
+ *  leitores de PDF do computador obedecem; o do celular costuma abrir na
+ *  primeira, e por isso o botão diz o número da página. Sem arquivo no
+ *  acervo (meta antigo em cache, prova sem PDF), o botão não aparece. */
+function linkPdf(q){
+  if(!q.arquivo)return null;
+  // Link, não botão: leva a outro documento (numa aba nova), não age sobre a
+  // sessão. A seta "sair da caixa" no fim diz que abre fora do app.
+  const a=el("a","link-pdf");
+  a.href="provas/"+encodeURIComponent(q.arquivo)+(q.pagina?"#page="+q.pagina:"");
+  a.target="_blank";a.rel="noopener";
+  a.append(icone("file-earmark-pdf"),el("span","ico-tx","PDF da prova"+(q.pagina?" (p. "+q.pagina+")":"")),icone("box-arrow-up-right",{cls:"ico-ext"}));
+  a.setAttribute("aria-label","Abrir o PDF oficial da prova"+(q.pagina?" na página "+q.pagina:"")+", em nova aba");
+  return a;
 }
 /** Veredito: colorido, curto, para bater o olho. */
 function verdictBox(q,sel){
@@ -3815,6 +4290,90 @@ function comentarios(q,sel){
   if(!explLoaded.has(q.id))loadExplan(q.id);
   return out;
 }
+/* ============================================================
+   Riscar alternativa (RECURSOS 96, DECISOES §34)
+   Marca de leitura, como o risco a lápis na prova: não vai ao servidor e não
+   é resposta. Mora DENTRO da sessão (`run.riscos`, gravada por saveRun no
+   `oab_run`), e é isso que dá a regra pedida de graça: volta com a sessão
+   (navegar, fechar o app, "Sair" + "Continuar") e não existe numa sessão
+   nova, porque sessão nova é `run` novo. O dono e os três estados da sessão
+   (DECISOES §17) valem para os riscos sem uma linha a mais.
+   A chave é a letra ORIGINAL (a do acervo): a mesma fronteira do embaralho —
+   a tela mostra a exibida, o que é guardado usa a original (DECISOES §24).
+   Riscar e escolher se excluem: riscar a escolhida desfaz a escolha; escolher
+   uma riscada desfaz o risco.
+   ============================================================ */
+function estaRiscada(q,k){return!!(run&&run.riscos&&(run.riscos[q.id]||[]).includes(k))}
+function escolheAlt(q,k){
+  if(estaRiscada(q,k))tiraRisco(q,k);
+  chosen=k;chosenFor=q.id;
+  if(run.modo==="simulado")run.respostas[q.id]=k;
+  saveRun();
+}
+function tiraRisco(q,k){
+  const l=(run.riscos[q.id]||[]).filter(x=>x!==k);
+  if(l.length)run.riscos[q.id]=l; else delete run.riscos[q.id];
+}
+function alternaRisco(q,k,rot){
+  if(!run||run.done)return;
+  const sel=run.respostas[q.id]||null;
+  if(run.modo!=="simulado"&&sel)return;          // já revelada: risco não muda mais
+  run.riscos=run.riscos||{};
+  const ia=!estaRiscada(q,k);
+  if(ia){
+    (run.riscos[q.id]=run.riscos[q.id]||[]).push(k);
+    if(chosen===k)chosen=null;
+    if(run.modo==="simulado"&&sel===k)delete run.respostas[q.id];
+  }else tiraRisco(q,k);
+  saveRun();render();
+  announce((ia?"Alternativa "+rot+" riscada":"Risco da alternativa "+rot+" desfeito")+
+    (ia&&sel===k&&run.modo==="simulado"?". A resposta marcada nela foi desfeita.":""));
+}
+/** Deslizar a linha para o lado risca (no celular o botão fica escondido;
+ *  no computador o gesto também vale, de mouse não dispara). `touch-action:
+ *  pan-y` no CSS deixa a rolagem vertical com o navegador e entrega a
+ *  horizontal para cá. */
+function gestoRiscar(linha,acao){
+  const LIMIAR=56, MAX=72;
+  let x0=null,y0=null,dx=0,ativo=false;
+  linha.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;x0=e.clientX;y0=e.clientY;dx=0;ativo=false});
+  linha.addEventListener("pointermove",e=>{
+    if(x0==null)return;
+    dx=e.clientX-x0;const dy=e.clientY-y0;
+    if(!ativo){if(Math.abs(dx)<10)return;if(Math.abs(dy)>Math.abs(dx)){x0=null;return}ativo=true}
+    linha.classList.add("arrastando");
+    linha.style.transform="translateX("+Math.max(-MAX,Math.min(MAX,dx))+"px)";
+    linha.classList.toggle("pronta",Math.abs(dx)>=LIMIAR);
+  });
+  const fim=()=>{
+    if(x0==null)return;x0=null;
+    linha.classList.remove("arrastando","pronta");linha.style.transform="";
+    if(ativo){linha.dataset.arrastou="1";setTimeout(()=>{delete linha.dataset.arrastou},400);if(Math.abs(dx)>=LIMIAR)acao()}
+    ativo=false;
+  };
+  linha.addEventListener("pointerup",fim);linha.addEventListener("pointercancel",fim);
+}
+/** O "peek" que ensina o gesto: a primeira alternativa desliza um pouco e
+ *  volta, quando entra na tela. Só no celular (onde o botão some), só na
+ *  primeira questão aberta no dia, e nunca para quem pediu menos movimento —
+ *  lá a dica seria só um tremor sem sentido. Estado em `oab_dicas.peek`. */
+let peekPendente=true;
+function ensinaGesto(alts){
+  if(!peekPendente)return;
+  if(!matchMedia("(max-width:639px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const s=dicasState(),h=hojeISO();
+  if(s.peek===h){peekPendente=false;return}
+  const alvo=alts.querySelector(".alt-linha");if(!alvo||!("IntersectionObserver" in window))return;
+  const ob=new IntersectionObserver(es=>{
+    if(!es.some(e=>e.isIntersecting))return;
+    ob.disconnect();
+    if(!peekPendente||!alvo.isConnected)return;
+    peekPendente=false;const d=dicasState();d.peek=h;salvaDicas(d);
+    alvo.classList.add("peek");
+    alvo.addEventListener("animationend",()=>alvo.classList.remove("peek"),{once:true});
+  },{threshold:.9});
+  ob.observe(alvo);
+}
 /** Paginador da sessão: [ « ][ q / T ][ » ] num único componente emendado.
  *  O miolo é híbrido — mostrador passivo da posição e campo ativo ao mesmo
  *  tempo: clicar, digitar o número e teclar Enter leva direto à questão. Antes
@@ -3832,6 +4391,7 @@ function pagerBox(total){
   const cel=el("span","pager-campo");
   const i=el("input");i.type="text";i.inputMode="numeric";i.autocomplete="off";
   i.value=String(run.i+1);i.dataset.fid="pager";
+  i.style.setProperty("--dig",String(total).length);   // o campo do tamanho do maior número possível
   // Só o aria-label: ele já diz posição, total e o que fazer. Um <label> oculto
   // junto seria ignorado (o aria-label tem precedência) — dois rótulos para o
   // mesmo campo é o tipo de sobra que passa a divergir na primeira edição.
@@ -3898,9 +4458,9 @@ function answerNow(q){
   saveRun();
   answers.set(q.id,{resposta:chosen,correta,at});
   if(!semGabarito)r=aplicaRevisao(q.id,calibragemPadrao(correta),run.revAntes[q.id]);
-  // "Responder" deixa de existir ao revelar. Na última questão, "Próximo →"
-  // nasce desabilitado — o foco vai para quem herda a ação primária ali.
-  focoApos=(run.i>=runList().length-1)?"concluir":"prox";
+  // "Responder" deixa de existir ao revelar: o foco vai para o lugar de
+  // avançar, que vira a ação principal ("Próxima", ou "Concluir" na última).
+  focoApos="prox";
   // quem ouve o anúncio está diante das alternativas embaralhadas: a letra falada
   // é a EXIBIDA. A original segue só para o que é gravado (push, abaixo).
   const marcada=chosen, gabVisto=semGabarito?"":letraVista(q,q.gabarito);
@@ -4727,15 +5287,21 @@ function viewMapa(){
     t.append(el("p","hint",n?"Revisar hoje mantém o intervalo crescendo.":"Intervalo médio atual: "+Math.round(md)+" dias."));
     linha.append(t);
     if(n){const b=el("button","btn primary","Revisar agora");
-      b.onclick=()=>{filter=blankFilter();filter.soRevisao=true;setup.ordem="aleatoria";setup.tamanho=null;selectTab("estudar");start()};
+      b.onclick=()=>revisarVencidas();
       linha.append(b)}
     c.append(linha);w.append(c);
   }
+  // Uma lista só: a disciplina abre e mostra os temas DELA. Antes eram duas
+  // listas soltas, e o tema aparecia sem a matéria — "Provas" e "Recursos"
+  // existem em três disciplinas, e a lista de temas os somava num número só.
+  // A chave do tema é o par disciplina|tema pela mesma razão (chaveTema).
+  const porTema=new Map();
+  agg(chaveTema).forEach(r=>{const i=r.area.indexOf("|"),d=r.area.slice(0,i);
+    if(!d||i===r.area.length-1)return;             // sem disciplina ou sem tema: não há onde pendurar
+    (porTema.get(d)||porTema.set(d,[]).get(d)).push(Object.assign({},r,{area:r.area.slice(i+1)}))});
   w.append(grupo("Domínio por disciplina",agg(q=>q.disciplina),true,
-    "Da mais fraca para a mais forte, considerando só o que você já respondeu."));
-  const porTema=agg(q=>q.tema);
-  if(porTema.length)w.append(grupo("Domínio por tema",porTema,false,
-    "O mesmo recorte, um nível abaixo: mostra o ponto exato da disciplina que está pesando."));
+    "Da mais fraca para a mais forte, considerando só o que você já respondeu. Toque numa disciplina para ver os temas dela.",
+    d=>porTema.get(d)||[]));
 
   const como=el("div");como.style.marginTop="24px";
   const d=el("details","acc");
@@ -4774,7 +5340,10 @@ function agg(keyfn){
   return Object.entries(by).map(([area,s])=>({area,n:s.n,ok:s.ok,pct:Math.round(s.ok/s.n*100)}))
     .sort((a,b)=>a.pct-b.pct||b.n-a.n);
 }
-function grupo(title,rows,foco,nota){
+const mapaAbertas=new Set();
+/** `temasDe(area)` (opcional) devolve as linhas do nível de baixo; com ele,
+ *  cada linha vira um <details> que abre os temas daquela disciplina. */
+function grupo(title,rows,foco,nota,temasDe){
   const box=el("div");
   box.append(el("h2","section-title",title));
   // A régua do "Onde focar" é configurável (`mapa.foco_pct`/`mapa.min_respostas`)
@@ -4794,17 +5363,40 @@ function grupo(title,rows,foco,nota){
   }
   box.append(el("p","section-note",nota));
   const card=el("div","card");card.style.padding="6px 18px";
-  rows.forEach(r=>{
-    const row=el("div","bar-row");
+  const linha=(r,cls,emFoco)=>{
+    const row=el("div",cls);
     const head=el("div","bar-head");
     const nm=el("div","name",r.area);
-    if(foco&&r.pct<corte&&r.n>=piso){const t=el("span","foco-tag","FOCO");nm.append(t)}
+    if(emFoco){const t=el("span","foco-tag","FOCO");nm.append(t)}
     head.append(nm,el("div","val",r.ok+"/"+r.n+" · "+r.pct+"%"));
     const tr=el("div","track");
     tr.setAttribute("role","img");tr.setAttribute("aria-label",r.area+": "+r.ok+" de "+r.n+", "+r.pct+" por cento");
     const f=el("div","fill");f.style.width=r.pct+"%";
     f.style.background=r.pct>=70?"var(--acerto)":r.pct>=50?"var(--foco)":"var(--erro)";
-    tr.append(f);row.append(head,tr);card.append(row);
+    tr.append(f);row.append(head,tr);return row;
+  };
+  rows.forEach(r=>{
+    const emFoco=foco&&r.pct<corte&&r.n>=piso;
+    const temas=temasDe?temasDe(r.area):[];
+    if(!temas.length){card.append(linha(r,"bar-row",emFoco));return}
+    // <summary> é o próprio botão de abrir: o leitor de tela anuncia
+    // "recolhido/expandido" sozinho. O nome dele vem do aria-label, que diz o
+    // número por extenso e o que há dentro — a barra, ali dentro, sairia
+    // repetida na leitura do conteúdo, por isso fica oculta só lá.
+    const d=el("details","bar-det");
+    // o que estava aberto continua aberto quando a tela se redesenha
+    d.open=mapaAbertas.has(r.area);
+    d.ontoggle=()=>{d.open?mapaAbertas.add(r.area):mapaAbertas.delete(r.area)};
+    const s=el("summary");
+    const cab=linha(r,"bar-row",emFoco);cab.querySelector(".track").setAttribute("aria-hidden","true");
+    cab.querySelector(".bar-head").append(icone("chevron-down",{cls:"bar-seta"}));
+    s.append(cab);
+    s.setAttribute("aria-label",r.area+": "+r.ok+" de "+r.n+", "+r.pct+" por cento"+(emFoco?", em foco":"")+
+      ". "+plural(temas.length,"tema","temas")+" com respostas.");
+    d.append(s);
+    const sub=el("div","bar-temas");
+    temas.forEach(t=>sub.append(linha(t,"bar-row sub",false)));
+    d.append(sub);card.append(d);
   });
   box.append(card);return box;
 }
@@ -5046,12 +5638,21 @@ function onKey(e){
   // embaralhadas, teclar "B" tem de marcar a segunda alternativa desenhada.
   // A tradução é a mesma do clique — quem escolhe é a posição, quem é gravado
   // é o original.
+  // Shift + letra (ou Shift + 1–4) RISCA a alternativa daquela letra — a da
+  // tela, pela mesma tradução do clique. Lê e.code: com Shift, "1" vira "!"
+  // no e.key, e o layout do teclado decide qual símbolo.
+  const RISCO={KeyA:0,KeyB:1,KeyC:2,KeyD:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3};
+  if(e.shiftKey&&RISCO[e.code]!=null){
+    if(revealed)return;
+    const orig=ordemAlts(q)[RISCO[e.code]];
+    if(orig){e.preventDefault();alternaRisco(q,orig,LETRAS[RISCO[e.code]])}
+    return;
+  }
   const posicao=LETRAS.indexOf(k);
   if(posicao>=0&&!revealed&&temConteudo(q)){
     const orig=ordemAlts(q)[posicao];
     if(orig){
-      e.preventDefault();chosen=orig;chosenFor=q.id;
-      if(isSim){run.respostas[q.id]=orig;saveRun()}
+      e.preventDefault();escolheAlt(q,orig);
       render();announce("Alternativa "+k+" selecionada");return;
     }
   }
