@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#EDEFEA">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes da primeira pintura (RECURSOS 99): decide claro/escuro aqui, no
+   <head>, para quem usa o escuro não ver um clarão branco a cada abertura.
+   A escolha feita no botão (localStorage `oab_tema`) vence; sem escolha,
+   vale a do sistema. O resto (botão, acompanhar o sistema) mora em temaInicia(). */
+(function(){var t=null;try{t=localStorage.getItem("oab_tema")}catch(e){}
+  if(t!=="claro"&&t!=="escuro")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";
+  document.documentElement.setAttribute("data-tema",t);
+  if(t==="escuro"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content="#15191D"}})();
+</script>
 <title>Banca. OAB 1ª fase</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +29,33 @@
     --acerto:#1F7A54;--acerto-soft:#E3F0E9;--erro:#A93636;--erro-soft:#F7E7E4;
     --foco:#8A5B0F;--foco-soft:#F6ECD7;--azul:#27437F;--azul-soft:#EEF3FF;--azul-line:#D9E3FB;
     --roxo:#553486;--roxo-soft:#F2EEFB;--roxo-line:#E2D9F5;
-    --shadow:0 1px 2px rgba(24,32,41,.04),0 8px 24px rgba(24,32,41,.06);--radius:14px}
+    --shadow:0 1px 2px rgba(24,32,41,.04),0 8px 24px rgba(24,32,41,.06);--radius:14px;
+    /* cores que antes estavam cravadas nas regras — viraram variável para o
+       tema escuro poder trocá-las; no claro, os valores são os de sempre */
+    --on-cor:#fff;--erro-line:#EECAC6;--erro-deep:#8A2B2B;
+    --foco-line:#E0C896;--foco-line-2:#E6D3A8;--foco-ink:#59410C;--foco-ink-2:#6D4D0D;
+    --link-sub:rgba(31,122,84,.4);color-scheme:light}
+  /* ---- Tema escuro (RECURSOS 99, DECISOES §37) ---------------------------
+     Só troca VARIÁVEIS: nenhuma regra de componente sabe que o tema existe.
+     Fundo grafite com um toque de verde, não preto puro; texto claro um pouco
+     apagado, não branco puro — o contraste máximo (21:1) cansa a vista em
+     leitura longa. Todos os pares passam de 5,5:1 (WCAG AA pede 4,5).
+     As cores de destaque clareiam para ler sobre fundo escuro; por isso o
+     texto POR CIMA delas (botão primário, gabarito) deixa de ser branco e
+     passa a ser `--on-cor`, quase preto. Quem decide o tema é o script do
+     cabeçalho, antes da primeira pintura, para a tela não piscar em branco.
+     Cor nova no app: declare a variável aqui E no :root acima. */
+  :root[data-tema="escuro"]{color-scheme:dark;
+    --bg:#15191D;--surface:#1C2126;--surface-2:#232930;--ink:#DCE0DA;--ink-soft:#9BA4A0;
+    --line:#2E353C;--line-strong:#414A52;--brand:#5DBE90;--brand-deep:#86D3AE;
+    --brand-soft:#1B3329;--brand-line:#2D5443;
+    --acerto:#5DBE90;--acerto-soft:#1B3329;--erro:#EC8B81;--erro-soft:#3B2124;
+    --foco:#E2B866;--foco-soft:#352B18;--azul:#95B0EC;--azul-soft:#1C2538;--azul-line:#2C3A58;
+    --roxo:#BBA2E8;--roxo-soft:#261F37;--roxo-line:#3B3053;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
+    --on-cor:#10161A;--erro-line:#5E3437;--erro-deep:#F3A79E;
+    --foco-line:#5B4826;--foco-line-2:#5B4826;--foco-ink:#ECCB8C;--foco-ink-2:#ECCB8C;
+    --link-sub:rgba(93,190,144,.45)}
   *{box-sizing:border-box}html,body{margin:0}
 
   /* [hidden] tem de vencer SEMPRE, mesmo sobre um elemento cuja classe
@@ -61,9 +97,9 @@
   .rightbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .syncpill{font-size:11.5px;font-weight:500;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
   .syncpill .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-soft);flex:none}
-  .syncpill.ok{background:var(--acerto-soft);border-color:#bfe0d0;color:var(--brand-deep)}.syncpill.ok .dot{background:var(--brand)}
+  .syncpill.ok{background:var(--acerto-soft);border-color:var(--brand-line);color:var(--brand-deep)}.syncpill.ok .dot{background:var(--brand)}
   .syncpill.busy{color:var(--azul);background:var(--azul-soft);border-color:var(--azul-line)}.syncpill.busy .dot{background:var(--azul);animation:pulse 1s infinite}
-  .syncpill.err{background:var(--erro-soft);border-color:#eecac6;color:var(--erro)}.syncpill.err .dot{background:var(--erro)}
+  .syncpill.err{background:var(--erro-soft);border-color:var(--erro-line);color:var(--erro)}.syncpill.err .dot{background:var(--erro)}
   @keyframes pulse{50%{opacity:.3}}
   nav.tabs{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px}
   nav.tabs button{border:0;background:transparent;color:var(--ink-soft);font:inherit;font-weight:500;font-size:13.5px;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s}
@@ -72,10 +108,10 @@
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.pad{padding:20px}
   .btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:13.5px;font-weight:500;transition:.15s}
   .btn:hover:not(:disabled){border-color:var(--ink-soft)}
-  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-cor)}
   .btn.primary:hover:not(:disabled){background:var(--brand-deep)}
-  .btn.danger{background:var(--erro);border-color:var(--erro);color:#fff}
-  .btn.danger:hover:not(:disabled){background:#8a2b2b;border-color:#8a2b2b}
+  .btn.danger{background:var(--erro);border-color:var(--erro);color:var(--on-cor)}
+  .btn.danger:hover:not(:disabled){background:var(--erro-deep);border-color:var(--erro-deep)}
   .btn.big{padding:12px 20px;font-size:15px}
   /* INDISPONÍVEL — em todo o app, sem `cursor:not-allowed`.
      O símbolo de proibido é linguagem de erro ("você fez algo que não podia"),
@@ -98,17 +134,18 @@
   select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%2355606B' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 11px center}
+  :root[data-tema="escuro"] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%239BA4A0' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}   /* data-URI não lê variável */
   fieldset{border:0;padding:0;margin:0 0 20px}
   legend{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);padding:0;margin-bottom:9px}
   .chips{display:flex;gap:7px;flex-wrap:wrap}
   .chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:500;transition:.12s}
   .chip:hover{border-color:var(--ink-soft);color:var(--ink)}
-  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-cor)}
   .chip.sm{padding:4px 10px;font-size:12.5px}
   .chip.st[aria-pressed="true"]{background:var(--azul);border-color:var(--azul)}
   /* contagem discreta no chip: menor e mais clara que o rótulo (RECURSOS 78) */
   .chip-n{font-size:.82em;font-weight:400;color:var(--ink-soft);opacity:.85}
-  .chip[aria-pressed="true"] .chip-n{color:#fff;opacity:.8}
+  .chip[aria-pressed="true"] .chip-n{color:var(--on-cor);opacity:.8}
   /* ---- "Como a sessão vai rodar": três grupos de escolha única -----------
      Botões emendados, sem margem interna e com o arredondamento só nas pontas
      do conjunto — a forma diz "isto é UMA decisão, escolha uma face". Sem
@@ -188,7 +225,7 @@
   .iconbtn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:8px;min-width:34px;height:32px;cursor:pointer;font-size:14px;line-height:1;padding:0 7px;
     display:inline-flex;align-items:center;justify-content:center}
   .iconbtn:hover{border-color:var(--ink-soft);color:var(--ink)}
-  .iconbtn[aria-pressed="true"]{color:var(--foco);border-color:#e0c896;background:var(--foco-soft)}
+  .iconbtn[aria-pressed="true"]{color:var(--foco);border-color:var(--foco-line);background:var(--foco-soft)}
   /* sem white-space:pre-wrap: o Markdown produz <p>, e os dois juntos
      dobrariam cada quebra de linha */
   .enunciado{font-size:15.5px;line-height:1.6;margin:2px 0 16px}
@@ -219,7 +256,7 @@
 
   .md-img{max-width:100%;height:auto;display:block;margin:13px auto;border-radius:9px;border:1px solid var(--line)}
   .md-img-erro{display:inline-block;font-size:12px;color:var(--erro);background:var(--erro-soft);
-    border:1px dashed #eecac6;border-radius:6px;padding:2px 8px}
+    border:1px dashed var(--erro-line);border-radius:6px;padding:2px 8px}
   .md-table-wrap{overflow-x:auto;margin:13px 0;border:1px solid var(--line);border-radius:9px}
   .md-table{border-collapse:collapse;width:100%;font-size:.9em}
   .md-table th{background:var(--surface-2);text-align:left;font-weight:600;padding:8px 11px;
@@ -234,7 +271,7 @@
   .alt:hover:not(.locked){border-color:var(--line-strong);background:var(--surface-2)}
   .alt .key{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line-strong);display:grid;place-items:center;font-weight:600;font-size:12.5px;color:var(--ink-soft)}
   .alt[aria-pressed="true"]{border-color:var(--brand);background:var(--acerto-soft)}
-  .alt[aria-pressed="true"] .key{border-color:var(--brand);background:var(--brand);color:#fff}
+  .alt[aria-pressed="true"] .key{border-color:var(--brand);background:var(--brand);color:var(--on-cor)}
   .tags-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
   .tags-disp,.tags-ativas{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface);min-width:0}
   .busca-campo{position:relative;margin-bottom:10px}
@@ -288,12 +325,12 @@
      do leitor não consegue "deslizar a linha" */
   @media(max-width:639px){.risca{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
     .alt-linha .alt:not(:last-child){border-radius:11px}}
-  .alt.correct{border-color:var(--acerto);background:var(--acerto-soft)}.alt.correct .key{border-color:var(--acerto);background:var(--acerto);color:#fff}
-  .alt.wrong{border-color:var(--erro);background:var(--erro-soft)}.alt.wrong .key{border-color:var(--erro);background:var(--erro);color:#fff}
+  .alt.correct{border-color:var(--acerto);background:var(--acerto-soft)}.alt.correct .key{border-color:var(--acerto);background:var(--acerto);color:var(--on-cor)}
+  .alt.wrong{border-color:var(--erro);background:var(--erro-soft)}.alt.wrong .key{border-color:var(--erro);background:var(--erro);color:var(--on-cor)}
   /* veredito: relance de 2 segundos, por isso colorido e compacto */
   .verdict{margin-top:16px;border-radius:11px;padding:11px 14px;font-size:14px;border:1px solid;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .verdict.ok{background:var(--acerto-soft);border-color:#bfe0d0;color:var(--brand-deep)}
-  .verdict.no{background:var(--erro-soft);border-color:#eecac6;color:var(--erro)}
+  .verdict.ok{background:var(--acerto-soft);border-color:var(--brand-line);color:var(--brand-deep)}
+  .verdict.no{background:var(--erro-soft);border-color:var(--erro-line);color:var(--erro)}
   /* anulada: nem acerto nem erro — cinza, para não sugerir veredito nenhum */
   .verdict.na{background:var(--surface-2);border-color:var(--line);color:var(--ink-soft)}
   .verdict .g{margin-left:auto;font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
@@ -308,7 +345,7 @@
      tela (é como sumir com um degrau da escada). O tamanho é o mesmo. */
   .cmt-head h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
   .cmt-head .src{margin-left:auto;font-size:11.5px;color:var(--ink-soft);opacity:.75;white-space:nowrap}
-  .cmt-badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:12px;background:var(--erro);color:#fff;flex:none}
+  .cmt-badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:12px;background:var(--erro);color:var(--on-cor);flex:none}
   .cmt p{margin:0 0 10px;font-size:14.5px;line-height:1.65}
   .cmt p:last-child{margin-bottom:0}
   .cmt .rev{border-left:3px solid var(--brand);background:var(--acerto-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:12px 0 0;line-height:1.55}
@@ -317,8 +354,8 @@
   .stats .rowd{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:13px}
   .stats .rowd:last-child{margin-bottom:0}
   .stats .k{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-weight:600;font-size:11px;border:1px solid var(--line-strong);color:var(--ink-soft);flex:none}
-  .stats .k.cert{background:var(--acerto);border-color:var(--acerto);color:#fff}
-  .stats .k.sua{background:var(--erro);border-color:var(--erro);color:#fff}
+  .stats .k.cert{background:var(--acerto);border-color:var(--acerto);color:var(--on-cor)}
+  .stats .k.sua{background:var(--erro);border-color:var(--erro);color:var(--on-cor)}
   .stats .bar{flex:1;height:8px;background:var(--surface);border:1px solid var(--line);border-radius:5px;overflow:hidden}
   .stats .bar i{display:block;height:100%;background:var(--line-strong)}
   .stats .bar i.cert{background:var(--acerto)}
@@ -327,13 +364,13 @@
   .stats .sum{margin:0 0 11px;font-size:13px;color:var(--ink-soft)}
   .stats .seg{display:inline-flex;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:auto}
   .stats .seg button{border:0;background:transparent;color:var(--ink-soft);font:inherit;font-size:11.5px;font-weight:500;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
-  .stats .seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+  .stats .seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-cor)}
   .stats .top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
   .stats .top h3{margin:0}
   .stats .como{margin:11px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.5;border-top:1px solid var(--line);padding-top:9px}
   .stats .como.mais{border-top:0;padding-top:0;margin-top:7px}
   .stats .como b{color:var(--ink);font-weight:600}
-  .cmt .att{border-left:3px solid var(--foco);background:var(--foco-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:9px 0 0;color:#59410c;line-height:1.55}
+  .cmt .att{border-left:3px solid var(--foco);background:var(--foco-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:9px 0 0;color:var(--foco-ink);line-height:1.55}
   .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   /* Rodapé da questão (DECISOES §36): quatro arranjos, escolhidos por medida
      em arranjaAcoes() — não por largura de tela, porque o que cabe depende do
@@ -366,7 +403,7 @@
   .pos-card .kbdhint .sep{margin:0 8px;color:var(--line-strong)}
   @media (hover:none),(pointer:coarse){.pos-card .kbdhint{display:none}}
   .link-pdf{display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:var(--brand);
-    text-decoration:underline;text-decoration-color:rgba(31,122,84,.4);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
+    text-decoration:underline;text-decoration-color:var(--link-sub);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
   .link-pdf:hover{color:var(--brand-deep);text-decoration-color:currentColor}
   .link-pdf .ico-ext{width:.8em;height:.8em;margin-left:.4em;opacity:.75}
   .link-pdf .pdf-tam{display:inline-block;color:var(--ink-soft);font-weight:400;white-space:pre}   /* inline-block: o sublinhado do link não passa para o tamanho */
@@ -399,7 +436,7 @@
   .bar-row{padding:11px 0;border-bottom:1px solid var(--line)}.bar-row:last-child{border-bottom:0}
   .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
   .bar-head .name{font-weight:500;font-size:14px}.bar-head .val{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
-  .foco-tag{margin-left:8px;font-size:10.5px;font-weight:600;color:var(--foco);background:var(--foco-soft);border:1px solid #e0c896;padding:1px 7px;border-radius:999px}
+  .foco-tag{margin-left:8px;font-size:10.5px;font-weight:600;color:var(--foco);background:var(--foco-soft);border:1px solid var(--foco-line);padding:1px 7px;border-radius:999px}
   .rev-linha{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rev-linha:last-child{border-bottom:0}
   .rev-linha .nome{flex:1;font-weight:500;font-size:14px}.rev-linha .n{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
   .rev-semana{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
@@ -417,9 +454,9 @@
   .bar-temas{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid var(--line)}
   .bar-row.sub{padding:7px 0}.bar-row.sub .name{font-size:13px;font-weight:400}.bar-row.sub .track{height:6px}
   .track{height:9px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}.fill{height:100%;border-radius:6px;transition:width .5s}
-  .focus-box{background:var(--foco-soft);border:1px solid #e0c896;border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
-  .focus-box h3{margin:0 0 8px;font-size:14px;color:#6d4d0d;font-weight:600;display:flex;align-items:center}
-  .focus-box p{margin:0;font-size:13.5px;color:#59410c}
+  .focus-box{background:var(--foco-soft);border:1px solid var(--foco-line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+  .focus-box h3{margin:0 0 8px;font-size:14px;color:var(--foco-ink-2);font-weight:600;display:flex;align-items:center}
+  .focus-box p{margin:0;font-size:13.5px;color:var(--foco-ink)}
   .spark{display:flex;align-items:flex-end;gap:5px;height:90px;padding:8px 0}
   .spark .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
   .spark .b{width:100%;max-width:34px;border-radius:5px 5px 0 0;background:var(--brand);min-height:3px}
@@ -431,11 +468,11 @@
   .res-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .res-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font:inherit;font-size:13.5px;text-align:left;width:100%;color:var(--ink)}
   .res-item:hover{border-color:var(--line-strong);background:var(--surface-2)}
-  .res-item .badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:12px;flex:none;color:#fff}
+  .res-item .badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:12px;flex:none;color:var(--on-cor)}
   .res-item .badge.ok{background:var(--acerto)}.res-item .badge.no{background:var(--erro)}.res-item .badge.na{background:var(--ink-soft)}
   .empty{text-align:center;padding:40px 20px;color:var(--ink-soft)}
   .empty .big{font-family:'Fraunces',serif;font-size:20px;color:var(--ink);margin-bottom:6px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:10px 18px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .modal-back{position:fixed;inset:0;background:rgba(24,32,41,.44);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;z-index:100;padding:20px;opacity:0;transition:opacity .18s ease}
   .modal-back.show{opacity:1}
@@ -464,7 +501,7 @@
   .linkbtn:hover{color:var(--brand-deep)}
   .linkbtn:disabled{color:var(--ink-soft);text-decoration:none;cursor:default;opacity:.7}
   /* chip pequeno marcado: o mesmo verde do resto: escolhido é escolhido */
-  .chip.sm[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .chip.sm[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-cor)}
   .chip.sm[aria-pressed="true"]:hover{background:var(--brand-deep)}
   /* reticências que respiram enquanto o texto vem do servidor */
   @keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
@@ -544,7 +581,7 @@
   .info-i .ico{width:16px;height:16px;vertical-align:0}
   .info-i:hover{color:var(--brand)}
   .infopop{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);z-index:60;
-    width:min(280px,78vw);background:var(--ink);color:#fff;font-size:12.5px;font-weight:400;line-height:1.5;
+    width:min(280px,78vw);background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:400;line-height:1.5;
     padding:9px 11px;border-radius:9px;box-shadow:0 10px 30px rgba(24,32,41,.22);text-align:left;white-space:normal;
     text-transform:none;letter-spacing:normal;transform:translateX(calc(-50% + var(--dx,0px)))}
   /* --dx: deslocamento calculado em infoTip() para a dica caber dentro da caixa
@@ -553,13 +590,13 @@
     border:6px solid transparent;border-bottom-color:var(--ink)}
   /* dicas progressivas: relato (prominente, âmbar) e secundárias (sutil, tracejada) */
   .dica-relato{display:flex;gap:11px;align-items:flex-start;background:var(--foco-soft);
-    border:1px solid #e6d3a8;border-radius:11px;padding:11px 13px;margin-bottom:14px}
+    border:1px solid var(--foco-line-2);border-radius:11px;padding:11px 13px;margin-bottom:14px}
   .dica-relato .ic{font-size:17px;line-height:1.3;flex:none}
   .dica-relato .tx{flex:1;font-size:13px;color:var(--ink);line-height:1.55}
   .dica-relato .tx b{color:var(--foco)}
-  .dica-relato .x{flex:none;align-self:center;background:none;border:1px solid #e6d3a8;color:var(--foco);
+  .dica-relato .x{flex:none;align-self:center;background:none;border:1px solid var(--foco-line-2);color:var(--foco);
     cursor:pointer;font:inherit;font-size:12px;font-weight:600;border-radius:8px;padding:5px 10px}
-  .dica-relato .x:hover{background:var(--foco);color:#fff;border-color:var(--foco)}
+  .dica-relato .x:hover{background:var(--foco);color:var(--on-cor);border-color:var(--foco)}
   .dica-sutil{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-soft);
     background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:9px;padding:8px 11px;margin:-6px 0 16px;line-height:1.5}
   .dica-sutil .x{margin-left:auto;flex:none;background:none;border:0;color:var(--ink-soft);display:inline-flex;align-items:center;
@@ -576,12 +613,12 @@
   .rot-tit{font-weight:600;font-size:14.5px}
   .rot-marca{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;
     background:var(--brand-soft);color:var(--brand-deep);border:1px solid var(--brand-line)}
-  .rot-passo.ok .rot-marca{background:var(--brand);border-color:var(--brand);color:#fff}
+  .rot-passo.ok .rot-marca{background:var(--brand);border-color:var(--brand);color:var(--on-cor)}
   .rot-passo.ok .rot-tit{color:var(--ink-soft);font-weight:500}
   .rot-partes{margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--ink-soft);line-height:1.55}
   .rot-partes li+li{margin-top:4px}.rot-partes b{color:var(--ink);font-weight:600}
   .rot-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:11px 13px;
-    background:var(--foco-soft);border:1px solid #e6d3a8;border-radius:11px;font-size:13px}
+    background:var(--foco-soft);border:1px solid var(--foco-line-2);border-radius:11px;font-size:13px}
   .rot-aviso span{flex:1;min-width:180px}
   .rot-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
   .rot-dow{text-align:center;font-size:11.5px;color:var(--ink-soft)}
@@ -623,6 +660,7 @@
     <div class="rightbar" id="rightbar" hidden>
       <button type="button" id="syncpill" class="syncpill"><span class="dot" aria-hidden="true"></span><span id="synctext">pronto</span></button>
       <button type="button" id="helpbtn" class="iconbtn" aria-label="Como o app funciona" title="Como o app funciona"><svg class="ico so" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M4.475 5.458c-.284 0-.514-.237-.47-.517C4.28 3.24 5.576 2 7.825 2c2.25 0 3.767 1.36 3.767 3.215 0 1.344-.665 2.288-1.79 2.973-1.1.659-1.414 1.118-1.414 2.01v.03a.5.5 0 0 1-.5.5h-.77a.5.5 0 0 1-.5-.495l-.003-.2c-.043-1.221.477-2.001 1.645-2.712 1.03-.632 1.397-1.135 1.397-2.028 0-.979-.758-1.698-1.926-1.698-1.009 0-1.71.529-1.938 1.402-.066.254-.278.461-.54.461h-.777ZM7.496 14c.622 0 1.095-.474 1.095-1.09 0-.618-.473-1.092-1.095-1.092-.606 0-1.087.474-1.087 1.091S6.89 14 7.496 14"/></svg></button>
+      <button type="button" id="temabtn" class="iconbtn" aria-label="Usar tema escuro" title="Usar tema escuro"></button>
       <nav class="tabs" role="tablist" aria-label="Seções">
         <button role="tab" id="tab-estudar" data-view="estudar" aria-selected="true" aria-controls="main">Estudar</button>
         <button role="tab" id="tab-roteiro" data-view="roteiro" aria-selected="false" aria-controls="main">Roteiro</button>
@@ -1457,6 +1495,8 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
    ============================================================ */
 const SVG_NS="http://www.w3.org/2000/svg";
 const ICONES={
+  "moon-stars":[["M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286"],["M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097zM13.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732l-.774-.258a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z"]],
+  "sun":[["M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"]],
   "play-fill":[["m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"]],
   "circle":[["M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"]],
   "x-lg":[["M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"]],
@@ -1500,6 +1540,42 @@ const ICONES={
  *  dobro. Passe `rotulo` só quando o ícone for a ÚNICA informação.
  *  Nome desconhecido não devolve um quadrado invisível: avisa no console e
  *  desenha um traço, para o defeito aparecer em vez de sumir. */
+/* ---- Tema claro/escuro (RECURSOS 99, DECISOES §37) ------------------------
+   O <script> do <head> já pôs `data-tema` no <html> antes da primeira pintura;
+   aqui ficam o botão e o "seguir o sistema". A escolha é do APARELHO, não da
+   conta (localStorage `oab_tema`): é preferência de tela, não dado de estudo,
+   e por isso não vai ao banco nem é apagada no "Sair". Sem escolha feita, o
+   app acompanha o sistema ao vivo (o celular que escurece à noite). */
+const LS_TEMA="oab_tema";
+const COR_BARRA={claro:"#EDEFEA",escuro:"#15191D"};   // <meta theme-color>: a barra do navegador no celular
+function temaAtual(){return document.documentElement.getAttribute("data-tema")==="escuro"?"escuro":"claro"}
+function aplicaTema(t){
+  document.documentElement.setAttribute("data-tema",t);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=COR_BARRA[t];
+  pintaBotaoTema();
+}
+function pintaBotaoTema(){
+  const b=document.getElementById("temabtn");if(!b)return;
+  const esc=temaAtual()==="escuro";
+  // o ícone mostra para ONDE o clique leva (lua = ir para o escuro)
+  b.replaceChildren(icone(esc?"sun":"moon-stars",{cls:"so"}));
+  const r=esc?"Usar tema claro":"Usar tema escuro";
+  b.setAttribute("aria-label",r);b.title=r;
+}
+function temaInicia(){
+  const b=document.getElementById("temabtn");
+  if(b)b.onclick=()=>{
+    const t=temaAtual()==="escuro"?"claro":"escuro";
+    try{localStorage.setItem(LS_TEMA,t)}catch(e){}
+    aplicaTema(t);
+  };
+  const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
+  if(mq&&mq.addEventListener)mq.addEventListener("change",e=>{
+    let esc=null;try{esc=localStorage.getItem(LS_TEMA)}catch(_){}
+    if(esc!=="claro"&&esc!=="escuro")aplicaTema(e.matches?"escuro":"claro");
+  });
+  pintaBotaoTema();
+}
 function icone(nome,opts){
   opts=opts||{};
   const s=document.createElementNS(SVG_NS,"svg");
@@ -5706,6 +5782,7 @@ async function boot(){
   syncCfgParaPainel();   // deixa a URL/anon key visíveis para o admin.html
   wireTabs();
   document.getElementById("helpbtn").onclick=()=>abrirAjuda(null);
+  temaInicia();
   document.getElementById("syncpill").onclick=()=>abrirAjuda("offline");
   document.addEventListener("keydown",onKey);
   // chegou pelo link de "recuperar senha"? estabelece a sessão de recovery,
