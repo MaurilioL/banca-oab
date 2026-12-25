@@ -353,12 +353,13 @@
   .alt-linha .alt:not(:last-child){border-radius:11px 0 0 11px}
   .risca{flex:none;width:44px;border:1px solid var(--line);border-left:0;border-radius:0 11px 11px 0;background:var(--surface);color:var(--ink-soft);cursor:pointer;display:grid;place-items:center;transition:.13s}
   .risca[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
-  .alt-linha:has(.alt[aria-pressed="true"]) .risca{border-color:var(--brand)}
+  .alt[aria-pressed="true"]+.risca{border-color:var(--brand)}
   /* Mouse em cima. Na escolhida a borda verde NÃO muda, só o fundo escurece um
      tom: trocar a borda parecia desfazer a escolha. `hover:hover` evita o
      realce que fica grudado depois do toque no celular. */
   @media(hover:hover){
-    .alt-linha:hover:where(:not(:has(.alt[aria-pressed="true"],.locked))) :is(.alt,.risca){border-color:var(--line-strong)}
+    .alt-linha:hover .alt:where(:not([aria-pressed="true"],.locked)),
+    .alt-linha:hover .alt:where(:not([aria-pressed="true"]))+.risca{border-color:var(--line-strong)}
     .alt:hover:not(.locked),.risca:hover{background:var(--surface-2)}
     .risca:hover{color:var(--ink)}
     .alt[aria-pressed="true"]:hover:not(.locked){background:var(--escolha-hover)}
