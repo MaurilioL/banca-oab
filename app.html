@@ -447,11 +447,12 @@
   /* Depois do cartão: o link da prova, no começo da linha dos atalhos. Em tela
      estreita os atalhos descem para a linha de baixo. */
   .pos-card{margin-top:14px;text-align:center;line-height:1.9}
-  .pos-card .kbdhint{display:inline;margin:0;line-height:2}
+  .pos-card .kbdhint{display:inline;margin:0;line-height:1.5}
+  .pos-card .kbd{margin:3px 0}   /* separa as teclas quando a legenda quebra em duas linhas */
   .pos-card .at{white-space:nowrap}   /* a linha quebra entre atalhos, nunca no meio de um */
   .pos-card .kbdhint .sep{margin:0 8px;color:var(--line-strong)}
   @media(pointer:coarse){.pos-card .kbdhint .linkbtn{padding:8px 0}}   /* alvo do dedo */
-  @media(max-width:639px){.pos-card .kbdhint{display:block;margin-top:4px;line-height:2.4}.pos-card .kbd{line-height:1.6}.pos-card .kbdhint .sep,.pos-card .kbdhint .pt:last-of-type{display:none}
+  @media(max-width:639px){.pos-card .kbdhint{display:block;margin-top:4px}.pos-card .kbdhint .sep,.pos-card .kbdhint .pt:last-of-type{display:none}
     .pos-card .kbdhint .linkbtn{display:block;margin:0 auto}}
   .link-pdf{display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:var(--brand);
     text-decoration:underline;text-decoration-color:var(--link-sub);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
