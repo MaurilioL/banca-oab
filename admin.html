@@ -72,6 +72,9 @@
   .btn.danger:hover:not(:disabled){background:var(--erro);color:#fff;border-color:var(--erro)}
   .btn.sm{font-size:12px;padding:4px 9px}
   input,select,textarea{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+  /* Dedo: com letra menor que 16px, o iPhone amplia a página ao tocar no campo.
+     O !important vale para todo campo, inclusive os que têm tamanho próprio. */
+  @media(pointer:coarse){input,select,textarea{font-size:16px !important}}
   /* O <select> abre a lista com um CLIQUE, então leva o ponteiro de clique —
      como no app.html. Sem esta linha ele herdava a seta comum, e o painel
      divergia do app no mesmo controle. */
@@ -527,9 +530,11 @@ function mdInline(str,pai){
   if(i<str.length)pai.append(document.createTextNode(str.slice(i)));
   return pai;
 }
-/** Divide uma linha de tabela em células, respeitando | escapado (\|). */
+/** Divide uma linha de tabela em células, respeitando | escapado (\|). O escapado
+ *  vira um caractere neutro antes da divisão. Não troque por "(?<!": Safari anterior
+ *  ao 16.4 não entende essa sintaxe, e o app inteiro deixa de abrir (DECISOES §39). */
 function mdCelulas(linha){
-  return linha.replace(/^\||\|$/g,"").split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,"|"));
+  return linha.replace(/^\||\|$/g,"").replace(/\\\|/g,"\u0000").split("|").map(c=>c.trim().replace(/\u0000/g,"|"));
 }
 const mdSepTabela=l=>/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l.trim());
 

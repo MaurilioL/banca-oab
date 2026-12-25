@@ -125,6 +125,9 @@
     opacity:.75;box-shadow:none;cursor:default}
   input[type=search]{-webkit-appearance:none;appearance:none}
   input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select{background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:9px 11px;font:inherit;font-size:13.5px;color:var(--ink);width:100%;transition:border-color .13s}
+  /* Dedo: com letra menor que 16px, o iPhone amplia a página ao tocar no campo.
+     O !important vale para todo campo, inclusive os que têm tamanho próprio. */
+  @media(pointer:coarse){input,select,textarea{font-size:16px !important}}
   input[type=text]:hover,input[type=email]:hover,input[type=password]:hover,input[type=search]:hover,select:hover{border-color:var(--ink-soft)}
   input::placeholder{color:var(--ink-soft);opacity:.65}
   /* Campo travado: fundo recuado e ponteiro de seta (não o cursor de texto),
@@ -477,8 +480,7 @@
   .pager .pager-campo input[type=text]{width:calc(4.7ch + 8px);min-width:calc(4.7ch + 8px);border:0;background:transparent;border-radius:0;
     text-align:right;padding:8px 3px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
   .pager .pager-total{min-width:calc(4.7ch + 8px);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-  @media(pointer:coarse){.actbar .btn,.actbar .pager{min-height:44px}
-    .pager .pager-campo input[type=text]{font-size:16px}}   /* <16px: o iPhone dá zoom ao focar */
+  @media(pointer:coarse){.actbar .btn,.actbar .pager{min-height:44px}}
   /* No celular os respiros apertam. No mais estreito o "Pular" sai: a seta » do
      paginador, na mesma linha, faz exatamente a mesma coisa. */
   @container questao (max-width:439px){
@@ -493,6 +495,19 @@
     .actbar .pri{min-width:0;font-size:13px;padding-inline:9px}.actbar .pri .ico{display:none}
     .pager.mil .pager-total{display:none}   /* sessão de 1000+: o total já está no alto da tela */
     .actbar .pager button{padding-inline:6px}}
+  /* Navegador sem @container (Safari anterior ao 16, Firefox anterior ao 110): só
+     o necessário para a tela da questão não vazar no celular (DECISOES §39). */
+  @supports not (container-type:inline-size){
+    @media(max-width:559px){
+      .meta-row,.meta-row.quatro{flex-direction:column;margin-bottom:28px}.qtag{flex:none}
+      .quatro .metabtns.nomes{gap:0;justify-content:space-between;width:100%}.quatro .nomes .acao{font-size:11px}
+      .quatro .nomes .nm{white-space:normal;width:min-content;text-align:center}
+      .actbar{column-gap:8px}.actbar .pular{display:none}.actbar .btn{padding-inline:10px}.actbar .pri{min-width:0}
+      .actbar .pager button{padding-inline:8px}.actbar .pager .pager-campo{padding:0 3px}}
+    @media(max-width:379px){
+      .metabtns.nomes{gap:9px}.pager .pager-total{min-width:0}.pager.mil .pager-total{display:none}
+      .actbar .pri{font-size:13px;padding-inline:9px}.actbar .pri .ico{display:none}
+      .actbar .pager button{padding-inline:6px}}}
   .spinner{width:15px;height:15px;border:2px solid var(--line-strong);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px}
   @keyframes spin{to{transform:rotate(360deg)}}
   .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
@@ -2037,9 +2052,11 @@ function mdInline(str,pai){
   if(i<str.length)pai.append(document.createTextNode(str.slice(i)));
   return pai;
 }
-/** Divide uma linha de tabela em células, respeitando | escapado (\|). */
+/** Divide uma linha de tabela em células, respeitando | escapado (\|). O escapado
+ *  vira um caractere neutro antes da divisão. Não troque por "(?<!": Safari anterior
+ *  ao 16.4 não entende essa sintaxe, e o app inteiro deixa de abrir (DECISOES §39). */
 function mdCelulas(linha){
-  return linha.replace(/^\||\|$/g,"").split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,"|"));
+  return linha.replace(/^\||\|$/g,"").replace(/\\\|/g,"\u0000").split("|").map(c=>c.trim().replace(/\u0000/g,"|"));
 }
 const mdSepTabela=l=>/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(l.trim());
 
