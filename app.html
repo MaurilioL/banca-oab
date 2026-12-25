@@ -25,7 +25,7 @@
     /* mesmos valores do admin.html: as etiquetas de "Filtros ativos" usavam as
        duas e elas não existiam aqui — com var() inválido, a declaração inteira
        caía para o valor inicial (sem fundo, borda na cor do texto) */
-    --brand-soft:#E3F0E9;--brand-line:#BFE0D0;
+    --brand-soft:#E3F0E9;--brand-line:#BFE0D0;--escolha-hover:#CFE6DA;
     --acerto:#1F7A54;--acerto-soft:#E3F0E9;--erro:#A93636;--erro-soft:#F7E7E4;
     --foco:#8A5B0F;--foco-soft:#F6ECD7;--azul:#27437F;--azul-soft:#EEF3FF;--azul-line:#D9E3FB;
     --roxo:#553486;--roxo-soft:#F2EEFB;--roxo-line:#E2D9F5;
@@ -48,7 +48,7 @@
   :root[data-tema="escuro"]{color-scheme:dark;
     --bg:#15191D;--surface:#1C2126;--surface-2:#232930;--ink:#DCE0DA;--ink-soft:#9BA4A0;
     --line:#2E353C;--line-strong:#414A52;--brand:#5DBE90;--brand-deep:#86D3AE;
-    --brand-soft:#1B3329;--brand-line:#2D5443;
+    --brand-soft:#1B3329;--brand-line:#2D5443;--escolha-hover:#234536;
     --acerto:#5DBE90;--acerto-soft:#1B3329;--erro:#EC8B81;--erro-soft:#3B2124;
     --foco:#E2B866;--foco-soft:#352B18;--azul:#95B0EC;--azul-soft:#1C2538;--azul-line:#2C3A58;
     --roxo:#BBA2E8;--roxo-soft:#261F37;--roxo-line:#3B3053;
@@ -210,12 +210,26 @@
   .saved .item .x{cursor:pointer;color:var(--ink-soft);border:0;background:none;font-size:15px;line-height:1;padding:4px 7px;border-radius:6px;
     display:inline-flex;align-items:center;justify-content:center}
   .saved .item .x:hover{background:var(--erro-soft);color:var(--erro)}
-  .runbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-  .prog{height:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;overflow:hidden;flex:1;min-width:120px}
+  .runbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .runbar .btn,.runbar .timer{flex:none}
+  .prog{height:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;overflow:hidden;flex:1;min-width:24px}
   .prog .f{height:100%;background:var(--brand);transition:width .3s}
   .timer{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--ink-soft);font-weight:500}
-  .meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .qtag{display:inline-flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap}
+  @media(max-width:359px){.runbar{gap:8px}.runbar .btn{padding-inline:10px}}
+  /* Simulado no celular: Sair, cronômetro e Concluir em cima; progresso e
+     contador embaixo. O `flex-basis` da barra é o que força a quebra. */
+  @media(max-width:539px){
+    .runbar.sim{flex-wrap:wrap;row-gap:10px}
+    .runbar.sim .prog{order:1;flex-basis:calc(100% - 165px)}
+    .runbar.sim .conta{order:2}}
+  /* .questao: o miolo do cartão. É ele, e não a janela, que as regras de
+     largura (`@container`) desta tela consultam. */
+  .questao{container:questao/inline-size}
+  .meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .meta-row,.enunciado{overflow-wrap:break-word}
+  .qtag{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap;flex:1 1 0;min-width:0}
+  .qtag .pill{border-radius:13px;max-width:100%}
+  .qtag .src{font-family:inherit}   /* é um <button>: sem isto não herda a fonte */
   .metabtns{display:flex;gap:6px;flex:none}
   .pill{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:500;color:var(--ink)}
   .pill.d{background:var(--azul-soft);border-color:var(--azul-line);color:var(--azul)}
@@ -225,7 +239,33 @@
   .iconbtn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:8px;min-width:34px;height:32px;cursor:pointer;font-size:14px;line-height:1;padding:0 7px;
     display:inline-flex;align-items:center;justify-content:center}
   .iconbtn:hover{border-color:var(--ink-soft);color:var(--ink)}
-  .iconbtn[aria-pressed="true"]{color:var(--foco);border-color:var(--foco-line);background:var(--foco-soft)}
+  /* Ações da questão (RECURSOS 85, DECISOES §38). Um componente só: nome +
+     quadradinho com o ícone. Na 1ª questão da sessão o nome aparece embaixo do
+     ícone; nas outras fica só para leitor de tela. O ícone não muda de desenho,
+     de moldura nem de ordem: é isso que ensina a ligação entre os dois. */
+  .acao{position:relative;display:inline-flex;align-items:center;border:0;background:none;padding:0;margin:0;
+    font:inherit;font-size:13px;font-weight:500;color:var(--ink-soft);cursor:pointer;border-radius:8px}
+  .acao .cx{flex:none;width:34px;height:32px;display:grid;place-items:center;border:1px solid var(--line-strong);
+    border-radius:8px;background:var(--surface);font-size:14px;line-height:1}
+  .acao[aria-pressed="true"] .cx{color:var(--foco);border-color:var(--foco-line);background:var(--foco-soft)}
+  @media(hover:hover){.acao:hover{color:var(--ink)}.acao:hover .cx{border-color:var(--ink-soft)}}
+  .metabtns:not(.nomes) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .metabtns.nomes{align-items:flex-start;gap:16px}
+  .nomes .acao{flex-direction:column-reverse;gap:4px;font-size:12px;line-height:1.3}
+  .nomes .nm{white-space:nowrap}
+  /* Pouca largura: os ícones descem para a 2ª linha, com ou sem nome — o mesmo
+     limite nos dois, para não trocarem de lugar da 1ª para a 2ª questão. Ali a
+     distância até o enunciado dobra (14 → 28px). Com o botão de admin (.quatro)
+     o conjunto é mais largo e desce antes. */
+  @container questao (max-width:459px){
+    .meta-row{flex-direction:column;margin-bottom:28px}.qtag{flex:none}}
+  @container questao (max-width:549px){
+    .meta-row.quatro{flex-direction:column;margin-bottom:28px}.quatro .qtag{flex:none}}
+  @container questao (max-width:349px){
+    .quatro .metabtns.nomes{gap:0;justify-content:space-between;width:100%}
+    .quatro .nomes .acao{font-size:11.5px;justify-content:flex-end}}
+  @container questao (max-width:309px){.quatro .nomes .nm{white-space:normal;width:min-content;text-align:center}}
+  @container questao (max-width:279px){.metabtns.nomes{gap:9px}.quatro .nomes .acao{font-size:11px}}
   /* sem white-space:pre-wrap: o Markdown produz <p>, e os dois juntos
      dobrariam cada quebra de linha */
   .enunciado{font-size:15.5px;line-height:1.6;margin:2px 0 16px}
@@ -268,7 +308,6 @@
 
   .alts{display:flex;flex-direction:column;gap:8px}
   .alt{display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer;font:inherit;font-size:14.5px;line-height:1.5;color:var(--ink);transition:.13s}
-  .alt:hover:not(.locked){border-color:var(--line-strong);background:var(--surface-2)}
   .alt .key{flex:none;width:24px;height:24px;border-radius:7px;border:1px solid var(--line-strong);display:grid;place-items:center;font-weight:600;font-size:12.5px;color:var(--ink-soft)}
   .alt[aria-pressed="true"]{border-color:var(--brand);background:var(--acerto-soft)}
   .alt[aria-pressed="true"] .key{border-color:var(--brand);background:var(--brand);color:var(--on-cor)}
@@ -302,7 +341,6 @@
   .alt-linha .alt{flex:1;min-width:0}
   .alt.riscada .tx{color:var(--ink-soft);text-decoration:line-through;font-style:italic}
   .alt.riscada .key{color:var(--ink-soft);border-style:dashed}
-  .alt-linha.pronta .alt{border-color:var(--ink-soft);background:var(--surface-2)}
   /* Alternativa + riscar = UM bloco: cantos arredondados só nas pontas, sem
      vão, e a borda direita da alternativa é a única linha entre os dois. As
      bordas de cima, de baixo e da direita do botão de riscar acompanham a cor
@@ -311,15 +349,26 @@
      alternativa volta a ter os quatro cantos. */
   .alt-linha .alt:not(:last-child){border-radius:11px 0 0 11px}
   .risca{flex:none;width:44px;border:1px solid var(--line);border-left:0;border-radius:0 11px 11px 0;background:var(--surface);color:var(--ink-soft);cursor:pointer;display:grid;place-items:center;transition:.13s}
-  .risca:hover{background:var(--surface-2);color:var(--ink)}
   .risca[aria-pressed="true"]{background:var(--surface-2);color:var(--ink)}
   .alt-linha:has(.alt[aria-pressed="true"]) .risca{border-color:var(--brand)}
-  .alt-linha:has(.alt:hover:not(.locked)) .risca{border-color:var(--line-strong)}
-  .alt-linha:has(.risca:hover) .alt:not(.locked){border-color:var(--line-strong)}
-  .alt-linha:has(.risca:hover) .risca{border-color:var(--line-strong)}
+  /* Mouse em cima. Na escolhida a borda verde NÃO muda, só o fundo escurece um
+     tom: trocar a borda parecia desfazer a escolha. `hover:hover` evita o
+     realce que fica grudado depois do toque no celular. */
+  @media(hover:hover){
+    .alt-linha:hover:where(:not(:has(.alt[aria-pressed="true"],.locked))) :is(.alt,.risca){border-color:var(--line-strong)}
+    .alt:hover:not(.locked),.risca:hover{background:var(--surface-2)}
+    .risca:hover{color:var(--ink)}
+    .alt[aria-pressed="true"]:hover:not(.locked){background:var(--escolha-hover)}
+  }
   .risca .ico{width:17px;height:17px}
+  /* arrastando (dedo ou mouse), e no ponto em que soltar risca */
+  .alt-linha.arrastando,.alt-linha.arrastando *{cursor:grabbing;user-select:none;-webkit-user-select:none}
+  .alt-linha.arrastando.pronta .alt{border-color:var(--ink-soft);background:var(--surface-2)}
   @keyframes peek{0%,100%{transform:translateX(0)}35%,55%{transform:translateX(-34px)}}
   .alt-linha.peek{animation:peek 1.1s ease-in-out}
+  /* riscar pelo teclado: o mesmo gesto do peek, com metade do deslocamento */
+  @keyframes toque{0%,100%{transform:translateX(0)}40%{transform:translateX(-17px)}}
+  .alt-linha.toque{animation:toque .42s ease-in-out}
   /* celular: o botão de riscar sai da vista (o gesto toma o lugar), mas
      continua no DOM, alcançável por leitor de tela — quem navega por gestos
      do leitor não consegue "deslizar a linha" */
@@ -339,16 +388,24 @@
   .sched .lb{font-size:12.5px;color:var(--ink-soft)}
   /* comentário: leitura de 2 minutos, por isso superfície calma */
   .cmt{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow)}
-  .cmt-head{display:flex;align-items:center;gap:9px;margin-bottom:11px;flex-wrap:wrap}
+  .cmt:focus{outline:none}   /* recebe o foco por código (leitor de tela), não é controle */
+  .cmt-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:11px;flex-wrap:wrap}
   /* h3, e não h4: o título logo acima na TELA 2 é o h2 "Questão N de M", e
      pular de h2 para h4 quebra a navegação por títulos de quem usa leitor de
      tela (é como sumir com um degrau da escada). O tamanho é o mesmo. */
-  .cmt-head h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+  .cmt-head h3{flex:1 1 150px;min-width:0;padding-top:2px;line-height:1.45;margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
   .cmt-head .src{margin-left:auto;font-size:11.5px;color:var(--ink-soft);opacity:.75;white-space:nowrap}
   .cmt-badge{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:600;font-size:12px;background:var(--erro);color:var(--on-cor);flex:none}
   .cmt p{margin:0 0 10px;font-size:14.5px;line-height:1.65}
   .cmt p:last-child{margin-bottom:0}
   .cmt .rev{border-left:3px solid var(--brand);background:var(--acerto-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:12px 0 0;line-height:1.55}
+  /* Convite da explicação: mora onde o texto vai aparecer (DECISOES §38) */
+  .pedir{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:12px;
+    padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .pedir p{margin:0;flex:1 1 210px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+  .pedir .btn{flex:none;min-height:40px}
+  .pedir .btn:not(:disabled){border-color:var(--brand);color:var(--brand-deep);background:var(--surface)}
+  @media(pointer:coarse){.pedir .btn{min-height:44px}}
   .stats{margin-top:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .stats h3{margin:0 0 11px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
   .stats .rowd{display:flex;align-items:center;gap:9px;margin-bottom:6px;font-size:13px}
@@ -372,36 +429,30 @@
   .stats .como b{color:var(--ink);font-weight:600}
   .cmt .att{border-left:3px solid var(--foco);background:var(--foco-soft);padding:9px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:9px 0 0;color:var(--foco-ink);line-height:1.55}
   .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  /* Rodapé da questão (DECISOES §36): quatro arranjos, escolhidos por medida
-     em arranjaAcoes() — não por largura de tela, porque o que cabe depende do
-     texto dos botões ("Ver por que a B está incorreta" é longo).
-       m1   [principal] [Caderno] [Pular] ······ [« q/T »] [Concluir]
-       m2   [principal ─────────────────────────────────────────────]
-            [Pular] [Caderno] ··················· [« q/T »] [Concluir]
-       m25  [principal ───────────────]  /  [Pular] [Caderno] ··· [« q/T »]  /  ··· [Concluir]
-       mm   [principal ───────────────]  /  [Pular] ··· [« q/T »]  /  [Caderno] ··· [Concluir]
-       mmp  [principal] / [explicação, linha inteira] / [Caderno] [« q/T »] [Concluir]
-            (em fila, à esquerda, sem quebra forçada) — quando nem a 2ª linha
-            do mm cabe
-     Mesma altura e mesma fonte para todos. */
-  .actbar{margin-top:16px}
-  .act-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .act-row+.act-row{margin-top:8px}
-  .act-esp{flex:1 1 16px;min-width:16px}
-  .act-row>.btn:only-child{flex:1}
-  .actbar .btn{min-height:38px;white-space:nowrap}
-  .actbar .pager{min-height:38px}
-  /* medição: cada peça no tamanho natural, sem quebrar linha */
-  .actbar.medindo .act-row{flex-wrap:nowrap}
-  /* sem transição: o .btn anima "all", e a medida sairia no meio da animação */
-  .actbar.medindo .act-row>*{flex:none!important;transition:none!important}
-  .actbar .btn{transition-property:background-color,border-color,color,box-shadow}
-  /* Depois do cartão: o link da prova, no começo da linha dos atalhos. No
-     celular a linha dos atalhos some (não há teclado), e o link fica. */
+  /* Rodapé da questão (RECURSOS 85, DECISOES §38): uma linha, dois grupos.
+       .ir     navegar entre as questões (paginador)
+       .fazer  agir sobre esta (Pular, Responder/Próxima/Concluir)
+     Cada botão tem a largura do seu texto; o espaço entre os grupos é
+     separação, e por isso ninguém estica para preenchê-lo. As margens
+     negativas levam o fio até as bordas do cartão (.pad = 20px). */
+  .actbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin:20px -20px -20px;padding:14px 20px;border-top:1px solid var(--line)}
+  .actbar .grupo{display:flex;align-items:center;gap:8px}
+  .actbar .btn,.actbar .pager{min-height:40px}
+  .actbar .btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  .actbar .pri{min-width:118px}
+  .actbar .btn,.actbar .pager *{transition-property:background-color,border-color,color}   /* nunca animar medida */
+  .btn.quieto{border-color:transparent;background:transparent;color:var(--ink-soft)}
+  @media(hover:hover){.btn.quieto:hover:not(:disabled){background:var(--surface-2);border-color:transparent;color:var(--ink)}}
+  /* Depois do cartão: o link da prova, no começo da linha dos atalhos. Em tela
+     estreita os atalhos descem para a linha de baixo. */
   .pos-card{margin-top:14px;text-align:center;line-height:1.9}
-  .pos-card .kbdhint{display:inline;margin:0}
+  .pos-card .kbdhint{display:inline;margin:0;line-height:2}
+  .pos-card .at{white-space:nowrap}   /* a linha quebra entre atalhos, nunca no meio de um */
   .pos-card .kbdhint .sep{margin:0 8px;color:var(--line-strong)}
-  @media (hover:none),(pointer:coarse){.pos-card .kbdhint{display:none}}
+  @media(pointer:coarse){.pos-card .kbdhint .linkbtn{padding:8px 0}}   /* alvo do dedo */
+  @media(max-width:639px){.pos-card .kbdhint{display:block;margin-top:4px;line-height:2.4}.pos-card .kbd{line-height:1.6}.pos-card .kbdhint .sep,.pos-card .kbdhint .pt:last-of-type{display:none}
+    .pos-card .kbdhint .linkbtn{display:block;margin:0 auto}}
   .link-pdf{display:inline-flex;align-items:center;font-size:13px;font-weight:500;color:var(--brand);
     text-decoration:underline;text-decoration-color:var(--link-sub);text-underline-offset:3px;padding:4px 2px;vertical-align:middle}
   .link-pdf:hover{color:var(--brand-deep);text-decoration-color:currentColor}
@@ -411,20 +462,36 @@
   .btn.sm:hover:not(:disabled){color:var(--ink);border-color:var(--line-strong)}
   a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
   @media(max-width:639px){
-    /* o paginador encolhe antes de o arranjo precisar de mais uma linha */
-    .pager button{padding:8px 10px}
-    .pager .pager-campo{padding:0 8px 0 2px}
     .pos-card .link-pdf{padding:9px 2px}   /* alvo de toque com folga, sem virar botão */
   }
   /* Paginador da sessão: [ « ][ q / T ][ » ], no mesmo componente emendado dos
      grupos do seletor. O miolo é ao mesmo tempo mostrador e campo. */
   .pager{flex:none}
   .pager button{font-size:15px;line-height:1;padding:8px 13px;font-weight:600}
-  .pager .pager-campo{display:flex;align-items:center;gap:1px;padding:0 11px 0 3px;
+  /* 4 algarismos sempre visíveis. São 4.7ch, e não 4: o `ch` mede o zero comum,
+     mais estreito que os algarismos de largura fixa usados aqui. Campo e total
+     têm a mesma largura: a "/" fica no meio. */
+  .pager .pager-campo{display:flex;align-items:center;justify-content:center;gap:1px;padding:0 8px;cursor:text;
     background:var(--surface-2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
-  .pager .pager-campo input[type=text]{width:calc(var(--dig,3) * 1ch + 8px);min-width:24px;border:0;background:transparent;border-radius:0;
-    text-align:right;padding:8px 2px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
-  .pager .pager-total{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pager .pager-campo input[type=text]{width:calc(4.7ch + 8px);min-width:calc(4.7ch + 8px);border:0;background:transparent;border-radius:0;
+    text-align:right;padding:8px 3px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pager .pager-total{min-width:calc(4.7ch + 8px);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  @media(pointer:coarse){.actbar .btn,.actbar .pager{min-height:44px}
+    .pager .pager-campo input[type=text]{font-size:16px}}   /* <16px: o iPhone dá zoom ao focar */
+  /* No celular os respiros apertam. No mais estreito o "Pular" sai: a seta » do
+     paginador, na mesma linha, faz exatamente a mesma coisa. */
+  @container questao (max-width:439px){
+    .actbar{column-gap:8px}.actbar .grupo{gap:6px}
+    .actbar .btn{padding-inline:10px}.actbar .pri{min-width:0}
+    .actbar .pular .ico{display:none}
+    .actbar .pager button{padding-inline:8px}.actbar .pager .pager-campo{padding:0 3px}
+    .actbar .pager .pager-campo input[type=text]{width:calc(4.7ch + 6px);min-width:calc(4.7ch + 6px)}}
+  @container questao (max-width:359px){.actbar .pular{display:none}.actbar .pri{min-width:104px}}
+  @container questao (max-width:299px){.pager .pager-total{min-width:0}}
+  @container questao (max-width:289px){
+    .actbar .pri{min-width:0;font-size:13px;padding-inline:9px}.actbar .pri .ico{display:none}
+    .pager.mil .pager-total{display:none}   /* sessão de 1000+: o total já está no alto da tela */
+    .actbar .pager button{padding-inline:6px}}
   .spinner{width:15px;height:15px;border:2px solid var(--line-strong);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px}
   @keyframes spin{to{transform:rotate(360deg)}}
   .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
@@ -493,7 +560,14 @@
   .modal .msep{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink-soft);font-size:12px}
   .modal .msep:before,.modal .msep:after{content:'';height:1px;background:var(--line);flex:1}
   .kbd{display:inline-block;border:1px solid var(--line-strong);border-bottom-width:2px;background:var(--surface-2);border-radius:5px;padding:1px 6px;font-size:11.5px;font-weight:600;font-family:ui-monospace,monospace}
-  .kbdlist{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:13px;margin-top:14px}
+  .kbdlist{display:grid;grid-template-columns:148px 1fr;gap:13px 14px;align-items:baseline;font-size:13px;line-height:1.5}
+  .kbdlist .at{white-space:nowrap}
+  .kbd-c{display:flex;flex-wrap:wrap;align-items:center;gap:7px 5px}
+  .kbd-pe{margin:16px 0 0}
+  /* tela estreita: uma coluna, com a explicação logo abaixo do atalho dela */
+  @media(max-width:639px){.kbdlist{display:block}
+    .kbd-c{margin-bottom:5px}.kbdlist>.kbd-c:not(:first-child){margin-top:15px}}
+  .kbd-t{margin:16px 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
   /* aceite dos termos: alvo grande, o texto inteiro clica junto */
   .aceite{display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--ink-soft);cursor:pointer;line-height:1.5}
   .aceite input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--brand);flex:0 0 auto;cursor:pointer}
@@ -532,8 +606,6 @@
   .ativos .tag button{background:none;border:0;color:inherit;cursor:pointer;font-size:14px;line-height:1;padding:0 3px;opacity:.65;
     display:inline-flex;align-items:center}
   .ativos .tag button:hover{opacity:1}
-  /* dica de teclado não serve para quem só tem dedo: some no toque */
-  @media (hover:none),(pointer:coarse){.kbdhint{display:none}}
   /* sanfona de ajuda: <details> nativo — abre com Enter, é anunciado como
      "expandido/recolhido" pelo leitor de tela, e não custa uma linha de JS */
   details.acc{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
@@ -548,7 +620,6 @@
   details.acc .body p{margin:0 0 9px}
   details.acc .body p:last-child{margin-bottom:0}
   details.acc .body b{color:var(--ink);font-weight:600}
-  details.acc .body .kbdlist{margin-top:0}
   /* selo de sincronização é clicável: um clique abre a ajuda sobre o modo
      offline. Por exigir clique, o ponteiro é `pointer` — ver a nota do
      `cursor:help` junto ao .info-i, adiante. */
@@ -645,6 +716,7 @@
     .rot-cal{gap:4px}nav.tabs button{padding:7px 11px}}
   /* cinco abas num telefone de 360 px: o menu inteiro cabe numa linha */
   @media(max-width:420px){nav.tabs{gap:2px;padding:3px}nav.tabs button{padding:7px 8px;font-size:13px}}
+  @media(max-width:339px){nav.tabs button{padding:7px 5px}}   /* as cinco abas ainda cabem em 320px */
   @media(max-width:560px){.stat-grid{grid-template-columns:1fr 1fr}.brand h1{font-size:22px}
     .infopop{left:auto;right:0;transform:none}.infopop::before{left:auto;right:5px}}
 </style>
@@ -801,7 +873,6 @@ let saudacoesDB=[];             // acervo de frases vindo da tabela greetings
 let stats=new Map();            // qid -> {p_a..p_d, u_a..u_d} (agregado, sem PII)
 let metrica="p";                // "p" = primeira vez · "u" = resposta atual
 let explan=new Map();           // qid -> {geral:{...}, A:{...}, B:{...}, ...}
-let explLoaded=new Set();       // qid já consultados no servidor
 let semConteudoServidor=new Set(); // ids que o servidor não devolveu: não insistir
 
 let view="estudar", mode="montar", ready=false, loadErr="";
@@ -1003,7 +1074,7 @@ function forceLogout(msg,opts){
   localStorage.removeItem(LS_SESS);
   if(!manter){localStorage.removeItem(LS_OUTDONO);outDono=null}
   idbClear({manterOutbox:manter});   // conteúdo cacheado sai junto com a sessão
-  Q=[];qById.clear();answers.clear();marks.clear();reviews.clear();cadernos=[];filtros=[];roteiro=null;diaSel=null;explan.clear();explLoaded.clear();semConteudoServidor.clear();inflight.clear();pendentes=0;semRede=false;descartes=0;
+  Q=[];qById.clear();answers.clear();marks.clear();reviews.clear();cadernos=[];filtros=[];roteiro=null;diaSel=null;explan.clear();semConteudoServidor.clear();inflight.clear();pendentes=0;semRede=false;descartes=0;
   ready=false;run=null;mode="montar";
   // a fila continua lá: o contador volta a dizer a verdade (e o aviso de
   // "você tem alterações pendentes" ao fechar a aba segue valendo)
@@ -1338,14 +1409,23 @@ const CALIBRAGENS={
   chutei:   {acerto:true,  chave:"revisao.estreia_chutei",   dEase:-0.15, fator:()=>1.2, rot:"Chutei",
              dica:d=>"Foi sorte: volta "+textoIntervalo(d)+" e anda devagar daqui em diante"},
   sabia:    {acerto:true,  chave:"revisao.estreia_sabia",    dEase:0,     fator:e=>e,     rot:"Sabia",
-             dica:d=>"O padrão de quem acerta: volta "+textoIntervalo(d)+" e vai dobrando"},
+             dica:d=>"Você acertou sabendo: volta "+textoIntervalo(d)+" e vai dobrando"},
   facil:    {acerto:true,  chave:"revisao.estreia_facil",    dEase:+0.15, fator:e=>e*1.3, rot:"Foi fácil",
              dica:d=>"Volta "+textoIntervalo(d)+" e empurra bem mais para a frente"}
 };
 /** A janela de estreia vigente de uma calibragem. */
 const estreiaDe=c=>Math.max(1,regra(c.chave));
-/** Calibragem padrão logo depois de responder, antes de a pessoa opinar. */
-const calibragemPadrao=correta=>correta?"sabia":"errei";
+/** Calibragem que já vem marcada logo depois de responder (a pessoa troca com um
+ *  clique). `base` é o review de ANTES desta resposta: `reps` são os acertos
+ *  seguidos (errar zera) e `lapses`, os erros. "Foi fácil" vem marcado:
+ *    nunca errou a questão → a partir do 2º acerto;
+ *    já errou alguma vez   → a partir do 3º acerto SEGUIDO, contando este.
+ *  RECURSOS 31, DECISOES §38. */
+function calibragemPadrao(correta,base){
+  if(!correta)return"errei";
+  if(!base)return"sabia";
+  return base.reps>=(base.lapses?2:1)?"facil":"sabia";
+}
 function agendar(ant,nota){
   const c=CALIBRAGENS[nota]||CALIBRAGENS.sabia;
   const estreia=estreiaDe(c);
@@ -2459,22 +2539,70 @@ function faixaSaudacao(){
    cabeçalho (e da tecla ?) e a aba Ajustes. Sanfona porque ninguém lê dez
    tópicos de uma vez — e porque <details> já vem acessível de fábrica.
    ============================================================ */
+/** Celular ou tablet. O iPad se apresenta como Mac; o que o denuncia é o toque. */
+function aparelhoMovel(){
+  const ua=navigator.userAgent||"";
+  return/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+}
+/** Que teclado a pessoa usa, só para ESCREVER os atalhos do jeito dela: "mac"
+ *  (também iPhone e iPad, que usam ⌘) ou "windows" (também Android, e na dúvida).
+ *  Não muda o que funciona: Ctrl+Enter e ⌘+Enter valem em todos. */
+function plataforma(){
+  const so=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||"";
+  return/^(mac|iphone|ipad|ipod)/i.test(so)||/Macintosh|iPhone|iPad|iPod/.test(navigator.userAgent||"")?"mac":"windows";
+}
+/** O atalho principal entre parênteses, para as dicas dos botões. */
+function dicaPrincipal(){return plataforma()==="mac"?" (⌘+Enter)":" (Ctrl+Enter)"}
+/** Os atalhos da sessão: fonte única da janela "Todos os atalhos" (link da legenda
+ *  e tecla ?) e do tópico da ajuda. `k` são as combinações equivalentes; dentro de
+ *  cada uma, "+" é junto e "–" é intervalo. "Ctrl" vira ⌘ no Mac, em teclas(). */
+const ATALHOS=[
+  {t:"Antes de responder",l:[
+    {k:["A–D","1–4"],d:"Escolhe a alternativa correspondente à tecla pressionada."},
+    {k:["Shift+A–D","Shift+1–4"],d:"Risca uma alternativa, para sinalizar que ela foi descartada."},
+    {k:["Ctrl+Enter"],d:"Registra a alternativa escolhida. No modo simulado, registra a alternativa e avança para a próxima questão."}]},
+  {t:"Depois de responder",l:[
+    {k:["Ctrl+Enter"],d:"Avança para a próxima questão. Na última questão, conclui a sessão."}]},
+  {t:"A qualquer momento",l:[
+    {k:["←","→"],d:"Retrocede ou avança no fluxo de questões."},
+    {k:["M"],d:"Marca a questão para revisar depois ou retira a marcação."},
+    {k:["?"],d:"Abre esta lista de atalhos."},
+    {k:["Esc"],d:"Fecha a janela que estiver aberta."}]}
+];
+/** "Shift+A–D" → as teclas desenhadas, sem quebrar linha no meio. */
+function teclas(combo){
+  const s=el("span","at");
+  const mac=plataforma()==="mac";
+  combo.split(/([+–])/).forEach(p=>s.append(p==="+"||p==="–"?p:el("span","kbd",mac&&p==="Ctrl"?"⌘":p)));
+  return s;
+}
+function textoAtalhos(){
+  return{titulo:"Atalhos de teclado",
+    intro:(aparelhoMovel()?"Funcionam com um teclado conectado ao aparelho, durante":"Funcionam durante")+" a sessão de questões, exceto enquanto você digita em um campo de texto.",
+    pe:plataforma()==="mac"?"No Windows, Ctrl + Enter faz o mesmo que ⌘ + Enter.":"No Mac, ⌘ + Enter faz o mesmo que Ctrl + Enter."};
+}
 function kbdList(){
-  const kl=el("div","kbdlist");
-  [[["A","D"],"Escolher alternativa","–"],
-   [["1","4"],"Escolher alternativa (igual a A–D)","–"],
-   [["Shift","A–D"],"Riscar ou desfazer o risco da alternativa daquela letra (também Shift + 1–4)","+"],
-   [["Enter"],"Responder · avançar"],
-   [["←","→"],"Questão anterior · próxima"],
-   [["M"],"Marcar a questão para revisar (a estrela, na barra da questão)"],
-   [["?"],"Abrir esta ajuda"],
-   [["Esc"],"Fechar janela"]]
-    .forEach(([keys,d,sep])=>{
-      const kk=el("span");
-      keys.forEach((x,i)=>{if(i)kk.append(document.createTextNode(" "+(sep||"")+" "));kk.append(el("span","kbd",x))});
+  const w=el("div");
+  ATALHOS.forEach(g=>{
+    w.append(el("h3","kbd-t",g.t));
+    const kl=el("div","kbdlist");
+    g.l.forEach(({k,d})=>{
+      const kk=el("span","kbd-c");
+      k.forEach((c,i)=>{if(i)kk.append(el("span",null,"ou"));kk.append(teclas(c))});
       kl.append(kk,el("span",null,d));
     });
-  return kl;
+    w.append(kl);
+  });
+  w.append(el("p","hint kbd-pe",textoAtalhos().pe));
+  return w;
+}
+function abrirAtalhos(){
+  return openModal((m,close)=>{
+    const t=textoAtalhos();mHead(m,t.titulo,t.intro);
+    m.append(kbdList());
+    const f=el("div","mfoot"), ok=el("button","btn primary","Fechar");ok.type="button";ok.onclick=()=>close(null);
+    f.append(ok);m.append(f);return ok;
+  });
 }
 const AJUDA=[
   {id:"roteiro",t:"O roteiro de estudo",p:[
@@ -2494,7 +2622,7 @@ const AJUDA=[
     "É a ideia do Anki adaptada a questões de prova: você lembra melhor de algo quando revê pouco antes de esquecer, não relendo sem parar.",
     "Automático — toda questão respondida entra no ciclo. Você não marca nada.",
     "Acertou: ela demora mais para voltar (1 dia → 3 dias → e daí multiplicando, conforme a sua facilidade com ela). Errou: volta amanhã, e passa a crescer mais devagar.",
-    "Depois de responder você pode ajustar: “Chutei” trata o acerto como sorte e traz de volta amanhã; “Fácil” empurra bem mais para frente. Diferente do Anki, aqui nada volta em minutos — questão de prova não se decora em sessão curta."]},
+    "Depois de responder você pode ajustar: “Chutei” trata o acerto como sorte e traz de volta amanhã; “Foi fácil” empurra bem mais para frente, e já vem marcado quando você acerta de novo uma questão que nunca errou (se já errou alguma vez, a partir do terceiro acerto seguido). Diferente do Anki, aqui nada volta em minutos — questão de prova não se decora em sessão curta."]},
   {id:"stats",t:"As duas estatísticas",p:[
     "Depois de responder, você vê como as outras pessoas responderam aquela questão — em duas leituras diferentes, que você troca no seletor.",
     "Primeira vez conta só a estreia de cada pessoa: a resposta dada antes de ver o gabarito. Nunca muda depois. É a dificuldade real da questão, e o número comparável com a SUA primeira tentativa.",
@@ -2515,8 +2643,7 @@ const AJUDA=[
     "Perdeu o sinal no metrô? Continue respondendo. Nada se perde e a fila drena quando o sinal voltar. Só evite sair da conta com pendências: sair apaga a fila deste aparelho.",
     "Se o servidor recusar uma alteração, o selo avisa (“não salva”) e fica assim até você recarregar os dados em Ajustes — aí a tela volta a mostrar exatamente o que está salvo.",
     "Os enunciados baixados ficam em cache neste aparelho até você sair, então reabrir é instantâneo. O seu progresso vive no servidor: entre com a mesma conta em qualquer aparelho e ele está lá."]},
-  {id:"atalhos",t:"Atalhos de teclado",p:[
-    "Durante a sessão, sem tirar a mão do teclado. Ficam desativados dentro de campos de texto e janelas."],extra:kbdList},
+  {id:"atalhos",t:"Atalhos de teclado",get p(){return[textoAtalhos().intro]},extra:kbdList},
   {id:"relato",t:"Achei um erro. E agora?",p:[
     "Use o ⚑ no alto da questão. O formulário é de cliques: marque o que notou e envie. Pode marcar mais de uma coisa, e pode enviar sem marcar nada — “tem algo errado aqui” já faz alguém olhar.",
     "Vale para tudo: texto diferente da prova, imagem faltando, gabarito que você acha errado, classificação trocada ou explicação imprecisa.",
@@ -2526,8 +2653,8 @@ const AJUDA=[
     "Caderno é uma lista fixa, montada à mão — junte ali as questões que te derrubaram e volte nelas quando quiser. Excluir um caderno não apaga nada do seu progresso.",
     "Filtro salvo guarda a combinação de filtros, não as questões. É a diferença que importa: o caderno é uma foto, o filtro é uma regra viva."]},
   {id:"ia",t:"As explicações das questões",p:[
-    "São duas: a fundamentação do gabarito e, se você errou, uma análise da alternativa que VOCÊ marcou — por que ela atrai e o que exatamente a separa da correta.",
-    "A explicação é do acervo, não da sua conta: uma vez pronta, fica disponível para todo mundo. Por isso abrir uma que já existe é instantâneo e não consome nada do seu limite diário.",
+    "Só aparecem quando você clica em “Buscar explicação”, logo abaixo do resultado. São duas: a fundamentação do gabarito e, se você errou, uma análise da alternativa que VOCÊ marcou — por que ela atrai e o que exatamente a separa da correta.",
+    "A explicação é do acervo, não da sua conta: uma vez pronta, fica disponível para todo mundo. Abrir uma que já existe não consome nada do seu limite diário. A espera de alguns segundos é sempre parecida, exista ela ou não.",
     "A fundamentação aparece primeiro e a análise da alternativa logo depois — cada uma entra assim que fica pronta, em vez de você esperar as duas.",
     "Tudo é fundamentado na lei vigente NA DATA DA PROVA, não a de hoje: uma norma que mudou depois não torna o gabarito errado. Quando algo mudou desde então, a explicação abre uma linha de “Atenção:” avisando.",
     "É material de apoio e pode conter imprecisão. Se algo parecer errado, use o ⚑ no alto da questão — o aviso vai direto para quem cuida do acervo."]},
@@ -2945,7 +3072,7 @@ function dicaRelato(q){
 const DICAS_SEC=[
   {id:"comecos",texto:"Os começos rápidos no topo montam sessões comuns num toque: continuar de onde parou, refazer só as erradas, revisar as marcadas ou simular uma prova inteira."},
   {id:"marcar",texto:"A ★ no alto de cada questão a guarda para revisar depois — vale para as que você acertou no chute ou quer reler, não só as que errou."},
-  {id:"cadernos",texto:"Ao responder, o botão “+ Caderno” junta questões numa lista fixa sua — ótimo para agrupar as que te derrubam e revisitá-las juntas."}
+  {id:"cadernos",texto:"O botão Caderno, no alto da questão, junta questões numa lista fixa sua — ótimo para agrupar as que te derrubam e revisitá-las juntas."}
 ];
 /** Decide, no máximo UMA vez por sessão, se cabe uma dica sutil hoje. A
  *  cadência (1ª dica depois de N dias de uso, 2ª depois de mais tantos, as
@@ -3680,6 +3807,7 @@ function start(fromList){
   if(setup.tamanho)list=list.slice(0,setup.tamanho);
   const ids=list.map(q=>q.id);
   run={ids,i:0,modo:setup.modo,respostas:{},startedAt:Date.now(),done:false};
+  explan.clear();   // sessão nova: comentário só depois do clique, mesmo o já lido antes
   chosen=null;chosenFor=null;mode="rodar";saveRun();render();
   announce("Sessão iniciada com "+plural(ids.length,"questão","questões"));
   ensureAhead(0).then(render).catch(()=>render());
@@ -3897,7 +4025,8 @@ function viewRun(){
   if(isSim)chosen=sel;
 
   const w=el("div");
-  const bar=el("div","runbar");
+  const ultima=run.i>=list.length-1, podeResponder=!isSim&&!revealed;
+  const bar=el("div","runbar"+(isSim?" sim":""));
   const back=el("button","btn");back.type="button";comIcone(back,"arrow-left","Sair");
   back.setAttribute("aria-label","Sair da sessão");
   back.onclick=async()=>{if(await askConfirm("Sair da sessão?",
@@ -3909,18 +4038,25 @@ function viewRun(){
   prog.setAttribute("aria-valuemax",String(list.length));prog.setAttribute("aria-valuenow",String(run.i+1));
   prog.setAttribute("aria-label","Progresso da sessão");
   const pf=el("div","f");pf.style.width=((run.i+1)/list.length*100)+"%";prog.append(pf);
-  const right=el("div");right.style.cssText="display:flex;align-items:center;gap:12px";
   const answeredN=Object.keys(run.respostas).length;
-  right.append(el("span","timer",(run.i+1)+"/"+list.length+(isSim?" · "+answeredN+" resp.":"")));
+  bar.append(back,prog,el("span","timer conta",(run.i+1)+"/"+list.length+(isSim?" · "+answeredN+" resp.":"")));
   if(isSim){
     const t=el("span","timer",fmt(Date.now()-run.startedAt));t.id="tmr";
-    t.setAttribute("aria-label","Tempo decorrido");right.append(t);
+    t.setAttribute("aria-label","Tempo decorrido");bar.append(t);
     timerInt=setInterval(()=>{const e=document.getElementById("tmr");if(e)e.textContent=fmt(Date.now()-run.startedAt);else stopTimer()},1000);
   }
-  bar.append(back,prog,right);w.append(bar);
+  // Sair guarda, Concluir encerra: as duas saídas da SESSÃO ficam na barra da
+  // sessão. Um Concluir só: na última, quando ele vira o botão principal do
+  // rodapé, este some.
+  if(!ultima||podeResponder){
+    const cc=el("button","btn","Concluir");cc.type="button";cc.dataset.fid="concluir";
+    cc.title="Encerra a sessão e abre o resultado";
+    cc.onclick=()=>concluiSessao(list);bar.append(cc);
+  }
+  w.append(bar);
 
-  const card=el("div","card pad");
-  const meta=el("div","meta-row");
+  const card=el("div","card pad"), corpo=el("div","questao");card.append(corpo);
+  const meta=el("div","meta-row"+(ehAdmin?" quatro":""));
   const tags=el("div","qtag");
   if(q.disciplina){const p=el("span","pill d",q.disciplina);tags.append(p)}
   else tags.append(el("span","pill","sem disciplina"));
@@ -3932,32 +4068,28 @@ function viewRun(){
   src.onclick=()=>verOrigem(q);
   tags.append(src);
   if(q.anulada)tags.append(el("span","pill","anulada pela banca"));
-  const mb=el("div","metabtns");
-  if(ehAdmin){
-    const ed=el("button","iconbtn");ed.type="button";ed.append(icone("pencil",{cls:"so"}));ed.title="Corrigir disciplina e tema";
-    ed.setAttribute("aria-label","Corrigir disciplina e tema desta questão");
-    ed.onclick=()=>editClassif(q);mb.append(ed);
-  }
+  // 1ª questão da sessão: ícone com o nome. Da 2ª em diante, só o ícone (o nome
+  // continua no `title` e para o leitor de tela).
+  const mb=el("div","metabtns"+(run.i===0?" nomes":""));
+  mb.setAttribute("role","group");mb.setAttribute("aria-label","Ações da questão");
   const marcada=marks.has(q.id);
-  const st=el("button","iconbtn");st.type="button";st.dataset.fid="marcar";
-  st.append(icone(marcada?"star-fill":"star",{cls:"so"}));
-  st.title=marcada?"Desmarcar":"Marcar para revisar";
-  // A estrela agora é cheia quando marcada e vazada quando não — o estado fica
-  // legível de relance, sem depender só da cor de fundo do botão.
-  st.setAttribute("aria-label","Marcar questão para revisar");st.setAttribute("aria-pressed",marcada?"true":"false");
-  st.onclick=()=>toggleMark(q);
-  mb.append(st);
-  // Fica na própria questão, não numa página de contato: o momento de avisar é
-  // o momento de estranhar, e qualquer desvio até lá é um erro que não se conta.
-  const rp=el("button","iconbtn");rp.type="button";rp.append(icone("flag",{cls:"so"}));rp.title="Relatar um problema nesta questão";
-  rp.setAttribute("aria-label","Relatar um problema nesta questão");
-  rp.onclick=()=>relatarErro(q,sel);mb.append(rp);
-  meta.append(tags,mb);card.append(meta);
+  // A estrela é cheia quando marcada e vazada quando não: o estado fica legível
+  // de relance, sem depender só da cor de fundo do botão.
+  const st=botaoAcao(marcada?"star-fill":"star","Revisar depois","Marcar esta questão para revisar",()=>toggleMark(q));
+  st.dataset.fid="marcar";st.setAttribute("aria-pressed",marcada?"true":"false");
+  if(marcada)st.title="Desmarcar";
+  mb.append(st,botaoAcao("journal-plus","Caderno","Guardar esta questão em um caderno seu",()=>addToCaderno(q.id)),
+    // Relatar fica na própria questão, não numa página de contato: o momento de
+    // avisar é o momento de estranhar, e qualquer desvio até lá é um erro que
+    // não se conta.
+    botaoAcao("flag","Relatar erro","Relatar um problema nesta questão",()=>relatarErro(q,sel)));
+  if(ehAdmin)mb.append(botaoAcao("pencil","Reclassificar","Corrigir disciplina e tema desta questão",()=>editClassif(q)));
+  meta.append(tags,mb);corpo.append(meta);
 
-  const dr=dicaRelato(q);if(dr)card.append(dr);   // aviso primário: aponta o ⚑, só na 1ª questão
+  const dr=dicaRelato(q);if(dr)corpo.append(dr);   // aviso primário: aponta o ⚑, só na 1ª questão
 
-  const h=el("h2","sr-only","Questão "+(run.i+1)+" de "+list.length);card.append(h);
-  card.append(markdown(q.enunciado,el("div","enunciado")));
+  const h=el("h2","sr-only","Questão "+(run.i+1)+" de "+list.length);corpo.append(h);
+  corpo.append(markdown(q.enunciado,el("div","enunciado")));
 
   const alts=el("div","alts");
   alts.setAttribute("role","group");alts.setAttribute("aria-label","Alternativas");
@@ -3982,162 +4114,95 @@ function viewRun(){
     }else{
       b.setAttribute("aria-pressed",chosen===k?"true":"false");
       if(risc)b.setAttribute("aria-label","Alternativa "+rot+", riscada: "+q.alternativas[k]);
-      b.onclick=()=>{
-        if(linha.dataset.arrastou){delete linha.dataset.arrastou;return}   // foi gesto, não toque
-        escolheAlt(q,k);render();
-      };
+      b.onclick=()=>{escolheAlt(q,k);render()};
       const x=el("button","risca");x.type="button";x.dataset.fid="risca-"+gLetra(k);
       x.append(icone("type-strikethrough"));
       x.setAttribute("aria-label",(risc?"Desfazer o risco da alternativa ":"Riscar a alternativa ")+rot);
       x.setAttribute("aria-pressed",risc?"true":"false");
-      x.title=(risc?"Desfazer o risco":"Riscar esta alternativa")+" (Shift+"+rot+")";
+      x.title=(risc?"Desfazer o risco":"Riscar esta alternativa")+" (Shift+"+rot+" ou Shift+"+(idx+1)+")";
       x.onclick=()=>alternaRisco(q,k,rot);
       linha.append(b,x);
       gestoRiscar(linha,()=>alternaRisco(q,k,rot));
     }
     alts.append(linha);
   });
-  card.append(alts);
+  corpo.append(alts);
   if(!revealed)ensinaGesto(alts);
 
   if(revealed){
-    card.append(verdictBox(q,sel));
-    const sb=schedBox(q);if(sb)card.append(sb);
-    comentarios(q,sel).forEach(c=>card.append(c));
-    const stb=statsBox(q,sel);if(stb)card.append(stb);
+    corpo.append(verdictBox(q,sel));
+    const sb=schedBox(q);if(sb)corpo.append(sb);
+    comentarios(q,sel).forEach(c=>corpo.append(c));
+    const stb=statsBox(q,sel);if(stb)corpo.append(stb);
   }
 
-  /* ---- Menu de ações da questão (RECURSOS 14/15/85) ----------------------
-     Cinco peças, montadas em linhas por montaAcoes()/arranjaAcoes():
-       R  principal — UMA por estado: Responder (não respondida) → Próxima
-          (respondida, ou simulado) → Concluir (respondida e última);
-       P  Pular antes de responder (some na última); depois, a explicação;
-       C  Caderno · N  paginador « q/T » · K  Concluir (some quando R já é ele).
-     O arranjo (uma linha, duas, duas e meia ou várias) é escolhido por medida;
-     a ORDEM DO DOM é sempre a ordem visual do arranjo em uso, para o Tab andar
-     como o olho anda. O link da prova fica fora do cartão (.pos-card). */
-  const ultima=run.i>=list.length-1;
-  const podeResponder=!isSim&&!revealed;
-  const it={};
+  /* ---- Rodapé da questão (RECURSOS 15/85, DECISOES §38) ------------------
+     Navegar à esquerda (paginador), agir à direita. O botão principal é UM por
+     estado: Responder (não respondida) → Próxima (respondida, ou simulado) →
+     Concluir (respondida e última). O pedido da explicação fica junto do texto
+     (comentarios()); Caderno, no alto da questão; Concluir, na barra do topo. */
+  const ir=el("div","grupo ir"), fazer=el("div","grupo fazer");
+  ir.append(pagerBox(list.length));
+  const pri=el("button","btn primary pri");pri.type="button";
   if(podeResponder){
-    const r=el("button","btn primary","Responder");r.type="button";r.dataset.fid="responder";
-    r.disabled=!chosen;
-    r.title=chosen?"":"Escolha uma alternativa primeiro.";
-    r.onclick=()=>answerNow(q);
-    it.R=r;
-    // Pular: some na última questão — ali o Concluir já está no rodapé
+    pri.textContent="Responder";pri.dataset.fid="responder";
+    pri.disabled=!chosen;
+    pri.title=chosen?"Responder"+dicaPrincipal():"Escolha uma alternativa primeiro.";
+    pri.onclick=()=>answerNow(q);
     if(!ultima){
-      const pu=el("button","btn");pu.type="button";pu.dataset.fid="prox";
+      const pu=el("button","btn quieto pular");pu.type="button";pu.dataset.fid="prox";
       comIcone(pu,"arrow-right","Pular",{depois:true});
       pu.onclick=()=>goTo(run.i+2);
-      it.P=pu;
+      fazer.append(pu);
     }
   }else{
-    // respondida (ou simulado): o lugar principal é avançar; na última, concluir
-    const av=el("button","btn primary");av.type="button";av.dataset.fid="prox";
+    pri.dataset.fid="prox";
+    const atalho=chosen?dicaPrincipal():"";    // simulado em branco: o atalho não avança
     if(ultima){
-      av.textContent="Concluir";av.title="Encerra a sessão e abre o resultado";
-      av.onclick=()=>concluiSessao(list);
+      pri.textContent="Concluir";pri.title="Encerra a sessão e abre o resultado"+atalho;
+      pri.onclick=()=>concluiSessao(list);
     }else{
-      comIcone(av,"arrow-right","Próxima",{depois:true});
-      av.onclick=()=>goTo(run.i+2);
-    }
-    it.R=av;
-  }
-  if(!isSim&&revealed){
-    const pk=explan.get(q.id)||{};
-    // Sem gabarito não existe "alternativa incorreta" para analisar — e a Edge
-    // Function recusa esse pedido, devolvendo só o geral. Quem ACERTOU também
-    // só tem o comentário geral.
-    const errou=!!q.gabarito&&sel!==q.gabarito;
-    const falta=!pk.geral||(errou&&!pk[sel]);
-    if(falta){
-      const g=el("button","btn");g.type="button";g.dataset.fid="explicar";
-      // trava enquanto QUALQUER busca está em voo (uma geração por vez), mas o
-      // rótulo "Buscando" é só na questão que de fato está esperando
-      if(busyIA&&busyIAQid===q.id){
-        g.innerHTML='<span class="spinner"></span> Buscando explicação';
-      }else{
-        // No BOTÃO a letra fica (e é a exibida). No título do cartão ela sai — ver TIT_ALT.
-        g.textContent=pk.geral&&errou?"Ver por que a "+letraExibida(q,sel)+" está incorreta":"Buscar explicação da questão";
-      }
-      g.disabled=!!busyIA;g.onclick=()=>explainNow(q,errou?sel:null);
-      it.P=g;   // depois de responder, o lugar do Pular é o da explicação
+      comIcone(pri,"arrow-right","Próxima",{depois:true});pri.title="Próxima questão"+atalho;
+      pri.onclick=()=>goTo(run.i+2);
     }
   }
-  const cd=el("button","btn");cd.type="button";comIcone(cd,"journal-plus","Caderno");
-  cd.title="Guardar esta questão em um caderno seu";
-  cd.onclick=()=>addToCaderno(q.id);
-  it.C=cd;
-  it.N=pagerBox(list.length);
-  // um Concluir só: na última questão respondida ele já é o botão principal
-  if(!(ultima&&!podeResponder)){
-    const cc=el("button","btn","Concluir");
-    cc.type="button";cc.dataset.fid="concluir";
-    cc.title="Encerra a sessão e abre o resultado";
-    cc.onclick=()=>concluiSessao(list);
-    it.K=cc;
-  }
-  const actbar=el("div","actbar");
-  actbar._itens=it;
-  montaAcoes(actbar,it,modoAcoes);   // o último arranjo usado: quase sempre já é o certo
-  card.append(actbar);
+  fazer.append(pri);
+  const actbar=el("div","actbar");actbar.append(ir,fazer);
+  corpo.append(actbar);
   w.append(card);
-  if(roAcoes){roAcoes.disconnect();roAcoes.observe(actbar)}
 
   // Depois do cartão: o link da prova, no começo da linha dos atalhos
   const pos=el("div","pos-card");
   const pdf=linkPdf(q);if(pdf)pos.append(pdf);
   const kb=el("p","hint kbdhint");
-  kb.innerHTML=(pdf?'<span class="sep" aria-hidden="true">·</span>':'')+'Atalhos: <span class="kbd">A</span>–<span class="kbd">D</span> ou <span class="kbd">1</span>–<span class="kbd">4</span> escolher · <span class="kbd">Shift</span>+<span class="kbd">A</span>–<span class="kbd">D</span> riscar · <span class="kbd">Enter</span> responder/avançar · <span class="kbd">←</span> <span class="kbd">→</span> navegar · <span class="kbd">M</span> marcar · <span class="kbd">?</span> ajuda';
+  if(pdf){const s=el("span","sep","·");s.setAttribute("aria-hidden","true");kb.append(s)}
+  legendaAtalhos({isSim,revealed,ultima}).forEach(([k,d])=>{
+    const a=el("span","at");k.forEach((c,i)=>{if(i)a.append(" ou ");a.append(teclas(c))});
+    a.append(" "+d);kb.append(a,el("span","pt"," · "));
+  });
+  const mais=el("button","linkbtn","Todos os atalhos");mais.type="button";mais.dataset.fid="atalhos";
+  mais.onclick=abrirAtalhos;kb.append(mais);
   pos.append(kb);
   w.append(pos);
   return w;
 }
-/* ---- Arranjo do rodapé da questão (DECISOES §36) -------------------------
-   Escolhe, por MEDIDA, o primeiro arranjo que cabe com folga: uma linha (m1),
-   duas (m2), duas e meia (m25) ou várias (mm) — os desenhos estão no CSS do
-   .actbar. Mede o tamanho natural de cada peça (classe .medindo) e compara com
-   a largura do rodapé. Um ResizeObserver refaz a conta quando a largura muda
-   (girar o celular, redimensionar a janela); como ele roda antes da pintura,
-   o arranjo errado nunca chega a aparecer. */
-const ESP_ACOES={};
-let modoAcoes="m1";
-const roAcoes=("ResizeObserver" in window)?new ResizeObserver(es=>es.forEach(e=>arranjaAcoes(e.target))):null;
-function montaAcoes(bar,it,modo){
-  // mover um botão de lugar no DOM tira o foco dele: guarda e devolve
-  const foco=bar.contains(document.activeElement)?document.activeElement:null;
-  const linha=(...xs)=>{
-    const r=el("div","act-row");
-    xs.filter(Boolean).forEach(x=>r.append(x===ESP_ACOES?el("span","act-esp"):x));
-    return r;
-  };
-  bar.textContent="";
-  bar.dataset.modo=modo;
-  if(modo==="m1")bar.append(linha(it.R,it.C,it.P,ESP_ACOES,it.N,it.K));
-  else if(modo==="m2")bar.append(linha(it.R),linha(it.P,it.C,ESP_ACOES,it.N,it.K));
-  else if(modo==="m25"){bar.append(linha(it.R),linha(it.P,it.C,ESP_ACOES,it.N));if(it.K)bar.append(linha(ESP_ACOES,it.K))}
-  else if(modo==="mm")bar.append(linha(it.R),linha(it.P,ESP_ACOES,it.N),linha(it.C,ESP_ACOES,it.K));
-  // mmp: nem a 2ª linha do mm cabe (no celular, depois de responder, "Buscar
-  // explicação da questão" + paginador): a explicação ganha a linha inteira
-  // e o resto segue em fila, à esquerda, quebrando só se não couber
-  else bar.append(linha(it.R),linha(it.P),linha(it.C,it.N,it.K));
-  if(foco&&document.activeElement!==foco)foco.focus({preventScroll:true});
+/** Legenda curta: só o que serve AGORA (nada escolhido, escolhida, respondida).
+ *  O resto mora em "Todos os atalhos" — uma linha com tudo ninguém lê. */
+function legendaAtalhos({isSim,revealed,ultima}){
+  const nav=[["←","→"],"navegar"], avanca=ultima?"concluir":"próxima questão";
+  if(revealed)return[[["Ctrl+Enter"],avanca],nav];
+  const riscar=[["Shift+A–D","Shift+1–4"],"riscar"];
+  if(!chosen)return[[["A–D","1–4"],"escolher"],riscar];
+  return[[["Ctrl+Enter"],isSim?avanca:"responder"],riscar];
 }
-function arranjaAcoes(bar){
-  const it=bar._itens;if(!it||!bar.isConnected)return;
-  const W=bar.clientWidth;
-  if(!W||bar._w===W)return;   // mudou só a altura (efeito do próprio arranjo): nada a fazer
-  bar._w=W;
-  const GAP=8, ESP=16, FOLGA=24;   // FOLGA: margem de segurança pedida
-  bar.classList.add("medindo");
-  const larg=x=>x?x.getBoundingClientRect().width:0;
-  const R=larg(it.R),C=larg(it.C),P=larg(it.P),N=larg(it.N),K=larg(it.K);
-  bar.classList.remove("medindo");
-  const cabe=(...v)=>{const a=v.filter(x=>x>0);return a.reduce((t,x)=>t+x,0)+GAP*a.length+ESP+FOLGA<=W};
-  const modo=cabe(R,C,P,N,K)?"m1":cabe(P,C,N,K)?"m2":cabe(P,C,N)?"m25":(!P||cabe(P,N))?"mm":"mmp";
-  modoAcoes=modo;
-  if(bar.dataset.modo!==modo)montaAcoes(bar,it,modo);
+/** Um botão do alto da questão: nome + quadradinho com o ícone. O CSS decide se
+ *  o nome aparece (.metabtns.nomes) ou fica só para leitor de tela. O rótulo
+ *  acessível começa pelo nome visível, para quem comanda por voz. */
+function botaoAcao(ic,nome,explica,fn){
+  const b=el("button","acao");b.type="button";b.title=explica;
+  b.setAttribute("aria-label",nome+": "+explica.charAt(0).toLowerCase()+explica.slice(1));
+  const cx=el("span","cx");cx.append(icone(ic,{cls:"so"}));
+  b.append(el("span","nm",nome),cx);b.onclick=fn;return b;
 }
 /** A prova oficial, aberta na página da questão (RECURSOS 95). Os PDFs moram
  *  no próprio site, na pasta `provas/` ao lado do app.html; o nome do arquivo e
@@ -4244,7 +4309,9 @@ function schedBox(q){
   // Os rótulos e as dicas vêm da própria tabela de calibragens: um lugar só
   // define o nome, o que ele faz e o que a dica promete — assim a tela não
   // pode dizer "volta amanhã" enquanto o cálculo manda para outro dia.
-  const chip=nome=>opt(CALIBRAGENS[nome].rot,nome,CALIBRAGENS[nome].dica(estreiaDe(CALIBRAGENS[nome])));
+  // O dia prometido sai do MESMO cálculo que agenda, com o histórico desta
+  // questão: a janela de estreia só vale para a primeira vez.
+  const chip=nome=>opt(CALIBRAGENS[nome].rot,nome,CALIBRAGENS[nome].dica(agendar(base!==undefined?base:rv,nome).intervalo));
   (ok?["chutei","sabia","facil"]:["errei","descuido"]).forEach(n=>chips.append(chip(n)));
   s.append(chips);return s;
 }
@@ -4379,18 +4446,38 @@ const TIT_ALT="Por que a alternativa marcada está incorreta";
 function comentarios(q,sel){
   const out=[];
   const ec=explan.get(q.id)||{};
-  const errou=sel!==q.gabarito;
+  // Sem gabarito não existe "alternativa incorreta" para analisar — e a Edge
+  // Function recusa esse pedido, devolvendo só o geral. Quem ACERTOU também só
+  // tem o comentário geral.
+  const errou=!!q.gabarito&&sel!==q.gabarito;
   // o esqueleto só aparece na questão de quem pediu (busyIAQid)
   const buscando=busyIAQid===q.id?busyIA:null;
-  if(ec.geral)out.push(cmtCard(ec.geral,"Fundamentação do gabarito"));
-  else if(buscando==="geral")out.push(cmtAguardando("Fundamentação do gabarito",null,"Buscando a fundamentação"));
+  // espera e texto têm o mesmo data-fid: o render() devolve o foco ao cartão
+  // quando um substitui o outro, e o leitor de tela não volta ao topo da página
+  const poe=(c,fid)=>{c.tabIndex=-1;c.dataset.fid=fid;out.push(c)};
+  if(ec.geral)poe(cmtCard(ec.geral,"Fundamentação do gabarito"),"cmt-geral");
+  else if(buscando==="geral")poe(cmtAguardando("Fundamentação do gabarito",null,"Buscando a fundamentação"),"cmt-geral");
   if(errou){
     // o selo do cartão traz a letra EXIBIDA: é o que a pessoa marcou na tela
     const selo=letraExibida(q,sel);
-    if(ec[sel])out.push(cmtCard(ec[sel],TIT_ALT,selo));
-    else if(buscando==="alt")out.push(cmtAguardando(TIT_ALT,selo,"Buscando a análise da alternativa marcada"));
+    if(ec[sel])poe(cmtCard(ec[sel],TIT_ALT,selo),"cmt-alt");
+    else if(buscando==="alt")poe(cmtAguardando(TIT_ALT,selo,"Buscando a análise da alternativa marcada"),"cmt-alt");
   }
-  if(!explLoaded.has(q.id))loadExplan(q.id);
+  // Convite. Nada é pedido ao servidor antes deste clique (DECISOES §38): a
+  // pessoa tenta entender sozinha primeiro. Fica no lugar onde o texto entra, e
+  // dá lugar a ele.
+  if(!buscando&&(!ec.geral||(errou&&!ec[sel]))){
+    const d=el("div","pedir"), g=el("button","btn","Buscar explicação");
+    g.type="button";g.dataset.fid="explicar";
+    g.disabled=!!busyIA;                       // uma busca por vez, em qualquer questão
+    if(busyIA)g.title="Aguarde a explicação que está sendo buscada em outra questão.";
+    g.onclick=()=>explainNow(q,errou?sel:null);
+    d.append(el("p",null,!q.gabarito?"Veja o comentário desta questão."
+      :!errou?"Entenda a fundamentação do gabarito."
+      :ec.geral?"Entenda por que a alternativa marcada está incorreta."
+      :"Entenda o gabarito e por que a alternativa marcada está incorreta."),g);
+    out.push(d);
+  }
   return out;
 }
 /* ============================================================
@@ -4417,7 +4504,9 @@ function tiraRisco(q,k){
   const l=(run.riscos[q.id]||[]).filter(x=>x!==k);
   if(l.length)run.riscos[q.id]=l; else delete run.riscos[q.id];
 }
-function alternaRisco(q,k,rot){
+/** `teclado`: riscar sem tocar na linha não dá retorno nenhum à mão, então a
+ *  linha faz o gesto sozinha (some com prefers-reduced-motion, pela regra geral). */
+function alternaRisco(q,k,rot,teclado){
   if(!run||run.done)return;
   const sel=run.respostas[q.id]||null;
   if(run.modo!=="simulado"&&sel)return;          // já revelada: risco não muda mais
@@ -4429,32 +4518,53 @@ function alternaRisco(q,k,rot){
     if(run.modo==="simulado"&&sel===k)delete run.respostas[q.id];
   }else tiraRisco(q,k);
   saveRun();render();
+  if(ia&&teclado){
+    const b=document.querySelector('#main [data-fid="alt-'+gLetra(k)+'"]'), n=b&&b.closest(".alt-linha");
+    if(n){n.classList.add("toque");n.addEventListener("animationend",()=>n.classList.remove("toque"),{once:true})}
+  }
   announce((ia?"Alternativa "+rot+" riscada":"Risco da alternativa "+rot+" desfeito")+
     (ia&&sel===k&&run.modo==="simulado"?". A resposta marcada nela foi desfeita.":""));
 }
-/** Deslizar a linha para o lado risca (no celular o botão fica escondido;
- *  no computador o gesto também vale, de mouse não dispara). `touch-action:
- *  pan-y` no CSS deixa a rolagem vertical com o navegador e entrega a
- *  horizontal para cá. */
+/** Arrastar a linha para qualquer lado risca, com o dedo ou com o mouse.
+ *  `touch-action:pan-y` no CSS deixa a rolagem vertical com o navegador e
+ *  entrega a horizontal para cá. Três cuidados (DECISOES §38):
+ *   - a captura do ponteiro só vem depois que o gesto virou arrasto; antes
+ *     disso, um clique comum seria entregue à linha e não ao botão;
+ *   - o clique que o navegador emite ao soltar é engolido: senão, arrastar para
+ *     riscar também escolheria a alternativa;
+ *   - a ação roda depois desse clique, porque ela redesenha a tela. */
 function gestoRiscar(linha,acao){
   const LIMIAR=56, MAX=72;
-  let x0=null,y0=null,dx=0,ativo=false;
-  linha.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;x0=e.clientX;y0=e.clientY;dx=0;ativo=false});
+  let id=null,x0=0,y0=0,dx=0,ativo=false,arrastou=false;
+  linha.addEventListener("pointerdown",e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;ativo=false;arrastou=false;
+  });
   linha.addEventListener("pointermove",e=>{
-    if(x0==null)return;
+    if(e.pointerId!==id)return;
     dx=e.clientX-x0;const dy=e.clientY-y0;
-    if(!ativo){if(Math.abs(dx)<10)return;if(Math.abs(dy)>Math.abs(dx)){x0=null;return}ativo=true}
+    if(!ativo){
+      if(e.pointerType==="mouse"&&!(e.buttons&1)){id=null;return}   // soltou fora da linha
+      if(Math.abs(dx)<10){if(Math.abs(dy)>14)id=null;return}
+      if(Math.abs(dy)>Math.abs(dx)){id=null;return}
+      ativo=true;
+      try{linha.setPointerCapture(id)}catch(_){}
+    }
     linha.classList.add("arrastando");
     linha.style.transform="translateX("+Math.max(-MAX,Math.min(MAX,dx))+"px)";
     linha.classList.toggle("pronta",Math.abs(dx)>=LIMIAR);
   });
-  const fim=()=>{
-    if(x0==null)return;x0=null;
+  const fim=e=>{
+    if(e.pointerId!==id)return;id=null;
     linha.classList.remove("arrastando","pronta");linha.style.transform="";
-    if(ativo){linha.dataset.arrastou="1";setTimeout(()=>{delete linha.dataset.arrastou},400);if(Math.abs(dx)>=LIMIAR)acao()}
-    ativo=false;
+    if(!ativo)return;
+    ativo=false;arrastou=true;
+    const vale=e.type==="pointerup"&&Math.abs(dx)>=LIMIAR;
+    // se a tela mudou nesses 30 ms, a linha não existe mais e o gesto caducou
+    setTimeout(()=>{arrastou=false;if(vale&&linha.isConnected)acao()},30);
   };
   linha.addEventListener("pointerup",fim);linha.addEventListener("pointercancel",fim);
+  linha.addEventListener("click",e=>{if(arrastou){e.stopPropagation();e.preventDefault()}},true);
 }
 /** O "peek" que ensina o gesto: a primeira alternativa desliza um pouco e
  *  volta, quando entra na tela. Só no celular (onde o botão some), só na
@@ -4484,7 +4594,7 @@ function ensinaGesto(alts){
  *  "ir para questão nº"), o que obrigava a procurar em dois lugares o controle
  *  de um único movimento. */
 function pagerBox(total){
-  const w=el("div","segmented pager");
+  const w=el("div","segmented pager"+(total>999?" mil":""));
   w.setAttribute("role","group");w.setAttribute("aria-label","Navegar entre as questões");
   const ant=el("button");ant.type="button";ant.append(icone("chevron-double-left"));
   ant.setAttribute("aria-label","Questão anterior");
@@ -4494,7 +4604,6 @@ function pagerBox(total){
   const cel=el("span","pager-campo");
   const i=el("input");i.type="text";i.inputMode="numeric";i.autocomplete="off";
   i.value=String(run.i+1);i.dataset.fid="pager";
-  i.style.setProperty("--dig",String(total).length);   // o campo do tamanho do maior número possível
   // Só o aria-label: ele já diz posição, total e o que fazer. Um <label> oculto
   // junto seria ignorado (o aria-label tem precedência) — dois rótulos para o
   // mesmo campo é o tipo de sobra que passa a divergir na primeira edição.
@@ -4504,6 +4613,7 @@ function pagerBox(total){
   // teria de clicar de volta toda vez.
   i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();focoApos="pager";goTo(i.value,true)}};
   i.onfocus=()=>{try{i.select()}catch(e){}};
+  cel.onclick=e=>{if(e.target!==i)i.focus()};   // o total também leva ao campo
   cel.append(i,el("span","pager-total","/ "+total));
   const prox=el("button");prox.type="button";prox.append(icone("chevron-double-right"));
   prox.setAttribute("aria-label","Próxima questão");
@@ -4556,14 +4666,16 @@ function answerNow(q){
     // "Chutei / Sabia / Foi fácil" reagendam, sem empilhar repetições
     run.revAntes=run.revAntes||{};
     if(run.revAntes[q.id]===undefined)run.revAntes[q.id]=reviews.get(q.id)||null;
-    run.notaRev=run.notaRev||{};run.notaRev[q.id]=calibragemPadrao(correta);
+    run.notaRev=run.notaRev||{};run.notaRev[q.id]=calibragemPadrao(correta,run.revAntes[q.id]);
   }
   saveRun();
   answers.set(q.id,{resposta:chosen,correta,at});
-  if(!semGabarito)r=aplicaRevisao(q.id,calibragemPadrao(correta),run.revAntes[q.id]);
-  // "Responder" deixa de existir ao revelar: o foco vai para o lugar de
-  // avançar, que vira a ação principal ("Próxima", ou "Concluir" na última).
-  focoApos="prox";
+  if(!semGabarito)r=aplicaRevisao(q.id,run.notaRev[q.id],run.revAntes[q.id]);
+  // "Responder" deixa de existir ao revelar: o foco vai para "Buscar explicação",
+  // tenha acertado ou errado, porque entender a questão vem antes de seguir
+  // (avançar é Ctrl+Enter). Com outra busca em voo o botão está desativado e não
+  // recebe foco: aí vai para o de avançar.
+  focoApos=busyIA?"prox":"explicar";
   // quem ouve o anúncio está diante das alternativas embaralhadas: a letra falada
   // é a EXIBIDA. A original segue só para o que é gravado (push, abaixo).
   const marcada=chosen, gabVisto=semGabarito?"":letraVista(q,q.gabarito);
@@ -4576,7 +4688,7 @@ function answerNow(q){
     body:{user_id:sess().user_id,question_id:q.id,resposta:chosen,correta,answered_at:at}});
 }
 /** Finaliza o simulado PERGUNTANDO antes, dizendo quantas ficam em branco.
- *  É o caminho ÚNICO de conclusão do simulado — o botão "Concluir" e o Enter
+ *  É o caminho ÚNICO de conclusão do simulado — o botão "Concluir" e o Ctrl+Enter
  *  na última questão passam os dois por aqui. Corrigir um simulado inteiro é
  *  irreversível dentro da sessão, e não pode acontecer por reflexo. */
 async function confirmaFinalizaSim(list){
@@ -4605,8 +4717,8 @@ function finalizeSim(list){
     answers.set(q.id,{resposta:r,correta,at});
     if(!semGabarito){
       if(run.revAntes[q.id]===undefined)run.revAntes[q.id]=reviews.get(q.id)||null;
-      run.notaRev[q.id]=calibragemPadrao(correta);
-      aplicaRevisao(q.id,calibragemPadrao(correta),run.revAntes[q.id]);
+      run.notaRev[q.id]=calibragemPadrao(correta,run.revAntes[q.id]);
+      aplicaRevisao(q.id,run.notaRev[q.id],run.revAntes[q.id]);
     }
     rows.push({user_id:sess().user_id,question_id:q.id,resposta:r,correta,answered_at:at});
   }
@@ -4723,28 +4835,6 @@ async function editClassif(q){
 }
 /** Comentários são do acervo, não da conta: um geral por questão e um por
  *  alternativa errada, reaproveitados por todos enquanto valerem. */
-let explErro=new Set();      // permite exatamente uma nova tentativa por questão
-async function loadExplan(qid){
-  explLoaded.add(qid);
-  try{
-    // explanations_pub, não explanations: a view entrega só o vigente e ativo,
-    // e devolve provider/modelo/data vazios para quem não é admin. O filtro de
-    // validade também saiu do navegador — um relógio adiantado escondia texto
-    // bom, um atrasado mostrava vencido.
-    const rows=await apiJson("/rest/v1/explanations_pub?select=alternativa,texto,provider,modelo,criado_em,seq&question_id=eq."+encodeURIComponent(qid)+"&order=seq.desc");
-    if(!rows||!rows.length)return;
-    const pack={};
-    rows.forEach(r=>{
-      const k=r.alternativa||"geral";
-      if(!pack[k])pack[k]=r;                 // seq desc: o primeiro é o mais novo
-    });
-    if(Object.keys(pack).length){explan.set(qid,Object.assign(explan.get(qid)||{},pack));render()}
-  }catch(e){
-    // falha de rede não pode condenar a questão a nunca mais buscar comentário;
-    // uma segunda chance, e só (senão cada render viraria uma tentativa nova)
-    if(!explErro.has(qid)){explErro.add(qid);explLoaded.delete(qid)}
-  }
-}
 async function pedirExplan(qid,alt){
   // Esta chamada não passa por api() (é Edge Function, não PostgREST), mas
   // precisa da MESMA disciplina de token: com a aba aberta por mais de uma
@@ -4775,6 +4865,11 @@ async function pedirExplan(qid,alt){
  *  espera parecer defeito. Com um piso fixo, o gesto tem sempre o mesmo ritmo,
  *  e a espera longa deixa de ser surpresa — vira "hoje demorou um pouco mais".
  *
+ *  Entregar comentários instantaneamente em alguns casos e com demora em outros
+ *  gera atrito e frustração por quebra de expectativa. Por isso, aplicamos um
+ *  delay mínimo uniforme (de poucos segundos, desprezível na prática) em todos
+ *  os comentários — mesmo nos que já poderiam ser exibidos imediatamente.
+ *
  *  Por que é PISO e não soma: o relógio corre em paralelo com o pedido
  *  (`Promise.all`). Quando a IA leva 7 s, o que se vê são 7 — nunca 10. */
 const pisoCascata=()=>Math.max(0,regra("app.piso_explicacao_seg"))*1000;
@@ -4782,6 +4877,8 @@ const espera=ms=>new Promise(r=>setTimeout(r,ms));
 async function explainNow(q,alt){
   const pack=()=>explan.get(q.id)||{};
   busyIAQid=q.id;
+  // o botão some ao virar cartão: o foco segue para o cartão, não para o nada
+  if(document.activeElement&&document.activeElement.dataset.fid==="explicar")focoApos=pack().geral?"cmt-alt":"cmt-geral";
   try{
     if(!pack().geral){
       busyIA="geral";render();
@@ -5718,11 +5815,17 @@ function wireTabs(){
   });
 }
 function onKey(e){
+  // Ctrl+Enter (⌘+Enter no Mac): a ação principal da questão. O Enter sozinho não
+  // é atalho: ele só aciona o que tem o foco (DECISOES §38).
+  const principal=e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey;
+  // Segurar as teclas repete o evento: sem isto, uma pressão longa responderia,
+  // avançaria e ainda confirmaria a caixa de "Concluir".
+  if(principal&&e.repeat){e.preventDefault();return}
   if(modalOpen||!ready)return;
   const t=e.target;
   if(t&&(t.tagName==="INPUT"||t.tagName==="SELECT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.key==="?"){e.preventDefault();abrirAjuda("atalhos");return}
+  if(!principal&&(e.ctrlKey||e.metaKey||e.altKey))return;
+  if(e.key==="?"){e.preventDefault();view==="estudar"&&mode==="rodar"&&run&&!run.done?abrirAtalhos():abrirAjuda("atalhos");return}
   // sem o teste de aba, teclar "1" no Mapa respondia a questão da sessão aberta
   // por baixo, sem nada na tela para indicar isso
   if(view!=="estudar"||mode!=="rodar"||!run||run.done)return;
@@ -5731,6 +5834,17 @@ function onKey(e){
   const isSim=run.modo==="simulado";
   const sel=run.respostas[q.id]||null;
   const revealed=!isSim&&!!sel;
+  // Responder → avançar → concluir. No simulado a alternativa já está gravada ao
+  // ser escolhida, então avança direto. Sem alternativa escolhida, avisa e fica,
+  // em qualquer modo: deixar em branco é gesto próprio (→, Pular, Próxima).
+  if(principal){
+    e.preventDefault();                       // não aciona também o botão em foco
+    if(!chosen){toast("Escolha uma alternativa primeiro");announce("Escolha uma alternativa primeiro")}
+    else if(!isSim&&!revealed)answerNow(q);
+    else if(run.i<list.length-1)goTo(run.i+2);
+    else concluiSessao(list);                 // pergunta antes, se algo ficaria em branco
+    return;
+  }
   // 1–4 espelham A–D (ergonomia: a fileira numérica fica sob a mão; as letras
   // A/B/C/D ficam espalhadas). Cobre teclado principal e numérico, pois e.key
   // devolve o mesmo dígito nos dois. Os atalhos de letra continuam valendo.
@@ -5748,7 +5862,7 @@ function onKey(e){
   if(e.shiftKey&&RISCO[e.code]!=null){
     if(revealed)return;
     const orig=ordemAlts(q)[RISCO[e.code]];
-    if(orig){e.preventDefault();alternaRisco(q,orig,LETRAS[RISCO[e.code]])}
+    if(orig){e.preventDefault();alternaRisco(q,orig,LETRAS[RISCO[e.code]],true)}
     return;
   }
   const posicao=LETRAS.indexOf(k);
@@ -5762,17 +5876,6 @@ function onKey(e){
   if(k==="M"){e.preventDefault();toggleMark(q);return}
   if(e.key==="ArrowLeft"&&run.i>0){e.preventDefault();goTo(run.i);return}
   if(e.key==="ArrowRight"&&run.i<list.length-1){e.preventDefault();goTo(run.i+2);return}
-  if(e.key==="Enter"){
-    e.preventDefault();
-    if(!revealed&&chosen&&!isSim){answerNow(q);return}
-    if(run.i<list.length-1){goTo(run.i+2);return}
-    // Última questão: o Enter conclui, pelo MESMO caminho do botão "Concluir"
-    // — que pergunta antes quando alguma questão ficaria em branco. Antes o
-    // Enter era engolido aqui e, no fim de uma sessão inteira de teclado, a
-    // pessoa precisava alcançar o mouse.
-    concluiSessao(list);
-    return;
-  }
 }
 
 /* ============================================================
